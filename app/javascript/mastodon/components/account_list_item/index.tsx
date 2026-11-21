@@ -40,7 +40,10 @@ interface Props {
   renderButton?: (options: RenderButtonOptions) => React.ReactNode;
 }
 
-const DEFAULT_STATS: Stat[] = ['followers', 'posts', 'last-active'];
+// momodo: no "last active N days ago" in follower/following lists — members
+// shouldn't be able to watch each other's activity. ('last-active' can still be
+// passed explicitly where it is wanted.)
+const DEFAULT_STATS: Stat[] = ['followers', 'posts'];
 
 /**
  * Extended account list item with bio, verified link badge,

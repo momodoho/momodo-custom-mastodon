@@ -17,7 +17,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { me } from 'mastodon/initial_state';
 
-import MarkEmailUnreadIcon from '@/material-icons/400-24px/mark_email_unread.svg?react';
+import ReplyIcon from '@/material-icons/400-24px/reply.svg?react';
 import { importFetchedStatuses } from 'mastodon/actions/importer';
 import api from 'mastodon/api';
 import Column from 'mastodon/components/column';
@@ -78,8 +78,8 @@ const UnrepliedMentions = ({ multiColumn }) => {
   return (
     <Column bindToDocument={!multiColumn} label={intl.formatMessage(messages.heading)}>
       <ColumnHeader
-        icon='envelope'
-        iconComponent={MarkEmailUnreadIcon}
+        icon='reply'
+        iconComponent={ReplyIcon}
         title={intl.formatMessage(messages.heading)}
         multiColumn={multiColumn}
         showBackButton
