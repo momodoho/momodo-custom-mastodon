@@ -101,6 +101,24 @@ case "$rcode" in
   *)   fail "rooms API 가 HTTP $rcode — 예상 밖" ;;
 esac
 
+# 6. 웹앱·푸시 — 키가 없으면 앱 설치는 돼도 알림이 조용히 안 온다.
+#    ENV 에 VAPID 키가 없으면 서버가 처음 쓸 때 만들어 DB 에 둔다(app/lib/momodo_vapid.rb).
+vapid="$(curl -s -m 20 "$BASE/api/v2/instance" 2>/dev/null \
+  | sed -n 's/.*"vapid":{"public_key":"\([^"]*\)".*/\1/p' | head -1)"
+if [[ -n "$vapid" ]]; then
+  pass "푸시 키(VAPID) 있음"
+else
+  fail "푸시 키(VAPID)가 비어 있다 — 웹앱 알림이 안 간다. DB 연결 확인 후 web·sidekiq 재시작 (또는 rails mastodon:webpush:generate_vapid_key 결과를 .env.production 에)"
+fi
+
+swcode="$(code "$BASE/sw.js")"
+mcode="$(code "$BASE/manifest")"
+if [[ "$swcode" == "200" && "$mcode" == "200" ]]; then
+  pass "웹앱 설치 파일 (sw.js · manifest 200)"
+else
+  fail "웹앱 설치 파일이 안 열린다 (sw.js $swcode · manifest $mcode) — 에셋 빌드(assets:precompile) 확인"
+fi
+
 printf '\n'
 if ((fails == 0)); then
   printf '\033[32m전부 통과.\033[0m\n\n'

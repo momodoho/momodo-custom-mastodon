@@ -78,15 +78,75 @@ const formatMessage = (messageId, locale, values = {}) =>
 const htmlToPlainText = html =>
   unescape(html.replace(/<br\s*\/?>/g, '\n').replace(/<\/p><p>/g, '\n\n').replace(/<[^>]*>/g, ''));
 
+// momodo: open a notification as the account it was sent to. The web app
+// switches to that account (if this browser is logged into it) and drops the
+// parameter — see momodoSwitchAccountFromUrl in main.tsx.
+const withAccount = (url, recipient) => {
+  if (!recipient || !recipient.id) return url;
+
+  const target = new URL(url, self.location);
+  target.searchParams.set('as', recipient.id);
+
+  return target.href;
+};
+
+// momodo: when this browser gets pushes for several accounts, say which one.
+const withRecipientLabel = (title, recipient) =>
+  recipient && recipient.shared ? `${title} · @${recipient.acct}` : title;
+
+const isShowingUrl = (url) =>
+  self.clients.matchAll({ type: 'window' }).then(clientList =>
+    clientList.some(client => client.visibilityState === 'visible' && new URL(client.url).pathname === url));
+
+// momodo: group messages and test pushes carry everything they show, and there
+// is no Mastodon notification to fetch for them.
+const handleSelfContainedPush = (data) => {
+  const { notification_id, notification_type, preferred_locale, title, body, icon, url, room, recipient } = data;
+  const tag = room ? `room:${recipient ? recipient.id : ''}:${room}` : notification_id;
+
+  return (room ? isShowingUrl(url) : Promise.resolve(false)).then(showing => {
+    // The room is open on screen: the message is already in front of them.
+    if (showing) return undefined;
+
+    return self.registration.getNotifications({ tag }).then(existing => {
+      // One notification per room, counting the messages that came in.
+      const count = existing.length > 0 && existing[0].data && existing[0].data.count ? existing[0].data.count + 1 : 1;
+      const options = {
+        title: withRecipientLabel(count > 1 ? `${title} (${count})` : title, recipient),
+        body,
+        icon,
+        tag,
+        renotify: notification_type === 'room_message',
+        timestamp: new Date(),
+        badge: '/badge.png',
+        data: { preferred_locale, url: withAccount(url || '/notifications', recipient), count },
+      };
+
+      if (existing.length > 0) {
+        return self.registration.showNotification(options.title, options);
+      }
+
+      return notify(options);
+    });
+  });
+};
+
 export const handlePush = (event) => {
-  const { access_token, notification_id, preferred_locale, title, body, icon } = event.data.json();
+  const data = event.data.json();
+
+  if (data.notification_type === 'room_message' || data.notification_type === 'test') {
+    event.waitUntil(handleSelfContainedPush(data));
+    return;
+  }
+
+  const { access_token, notification_id, preferred_locale, title, body, icon, recipient } = data;
 
   // Placeholder until more information can be loaded
   event.waitUntil(
     fetchFromApi(`/api/v1/notifications/${notification_id}`, 'get', access_token).then(notification => {
       const options = {};
 
-      options.title     = formatMessage(`notification.${notification.type}`, preferred_locale, { name: notification.account.display_name.length > 0 ? notification.account.display_name : notification.account.username });
+      options.title     = withRecipientLabel(formatMessage(`notification.${notification.type}`, preferred_locale, { name: notification.account.display_name.length > 0 ? notification.account.display_name : notification.account.username }), recipient);
       options.body      = notification.status && htmlToPlainText(notification.status.content);
       options.icon      = notification.account.avatar_static;
       options.timestamp = notification.created_at && new Date(notification.created_at);
@@ -100,6 +160,8 @@ export const handlePush = (event) => {
       } else {
         options.data.url = `/@${notification.account.acct}`;
       }
+
+      options.data.url = withAccount(options.data.url, recipient);
 
       if (notification.status && notification.status.spoiler_text || notification.status.sensitive) {
         options.data.hiddenBody  = htmlToPlainText(notification.status.content);
@@ -118,13 +180,13 @@ export const handlePush = (event) => {
       return notify(options);
     }).catch(() => {
       return notify({
-        title,
+        title: withRecipientLabel(title, recipient),
         body,
         icon,
         tag: notification_id,
         timestamp: new Date(),
         badge: '/badge.png',
-        data: { access_token, preferred_locale, url: '/notifications' },
+        data: { access_token, preferred_locale, url: withAccount('/notifications', recipient) },
       });
     }),
   );

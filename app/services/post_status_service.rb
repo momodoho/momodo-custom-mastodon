@@ -207,6 +207,9 @@ class PostStatusService < BaseService
 
     channel = "timeline:room:#{@room.token}"
     PushUpdateWorker.perform_async(@status.account_id, @status.id, channel) if redis.exists?("subscribed:#{channel}")
+
+    # momodo: web push to the other members (each chooses with the "room_message" alert)
+    ::Web::RoomMessagePushWorker.enqueue(@status)
   end
 
   def process_email_subscriptions!

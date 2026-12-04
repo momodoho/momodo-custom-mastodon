@@ -2557,3 +2557,148 @@ body.admin .md-spoiler {
     cursor: pointer;
   }
 }
+
+// momodo: 웹앱 settings page (settings/web_app/show)
+.momodo-web-app {
+  // toggled by entrypoints/web_app_settings.ts; settings pages have no global rule
+  .hidden {
+    display: none !important;
+  }
+
+  &__title {
+    margin-bottom: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  &__install {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+    margin-top: 16px;
+  }
+
+  &__qr {
+    flex: 0 0 160px;
+    text-align: center;
+
+    svg {
+      display: block;
+      width: 160px;
+      height: 160px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    svg path,
+    svg rect:not(:first-child) {
+      fill: #000;
+    }
+  }
+
+  &__platforms {
+    flex: 1 1 280px;
+    min-width: 0;
+
+    > .button {
+      margin-bottom: 12px;
+    }
+  }
+
+  &__platform {
+    margin-bottom: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: 8px;
+
+    summary {
+      font-weight: 600;
+      color: var(--color-text-primary);
+      cursor: pointer;
+    }
+
+    ol {
+      margin: 10px 0 0 20px;
+      list-style: decimal;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+
+    .hint {
+      margin-top: 8px;
+    }
+  }
+
+  &__status {
+    margin: 12px 0;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  &__options {
+    margin-top: 16px;
+
+    h4 {
+      margin: 16px 0 6px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__accounts,
+  &__types {
+    margin: 8px 0;
+
+    li {
+      margin: 4px 0;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      color: var(--color-text-primary);
+      cursor: pointer;
+    }
+
+    input[type='checkbox'] {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+
+    small {
+      display: block;
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__types {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0 16px;
+  }
+
+  &__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  &__message {
+    min-height: 1.5em;
+    color: var(--color-text-secondary);
+  }
+}

@@ -6,6 +6,8 @@ import classNames from 'classnames';
 import { NavLink, useRouteMatch } from 'react-router-dom';
 
 import AddIcon from '@/material-icons/400-24px/add.svg?react';
+import GroupsActiveIcon from '@/material-icons/400-24px/groups-fill.svg?react';
+import GroupsIcon from '@/material-icons/400-24px/groups.svg?react';
 import HomeActiveIcon from '@/material-icons/400-24px/home-fill.svg?react';
 import HomeIcon from '@/material-icons/400-24px/home.svg?react';
 import MenuIcon from '@/material-icons/400-24px/menu.svg?react';
@@ -32,6 +34,7 @@ export const messages = defineMessages({
     defaultMessage: 'Notifications',
   },
   menu: { id: 'tabs_bar.menu', defaultMessage: 'Menu' },
+  rooms: { id: 'navigation_bar.rooms', defaultMessage: 'Rooms' },
   advancedUiQuickLinks: {
     id: 'tabs_bar.quick_links',
     defaultMessage: 'Quick links',
@@ -84,6 +87,36 @@ const NotificationsButton = () => {
         />
       }
       title={intl.formatMessage(messages.notifications)}
+    />
+  );
+};
+
+// momodo: group messages get their own tab on phones, badge = rooms with
+// messages I haven't seen (RoomUnreadPoller keeps it fresh).
+const RoomsButton = () => {
+  const count = useAppSelector((state) => state.room_unread.size);
+  const intl = useIntl();
+
+  return (
+    <IconLabelButton
+      to='/rooms'
+      icon={
+        <IconWithBadge
+          id='users'
+          icon={GroupsIcon}
+          count={count}
+          className=''
+        />
+      }
+      activeIcon={
+        <IconWithBadge
+          id='users'
+          icon={GroupsActiveIcon}
+          count={count}
+          className=''
+        />
+      }
+      title={intl.formatMessage(messages.rooms)}
     />
   );
 };
@@ -162,7 +195,6 @@ export const NavigationBar: React.FC = () => {
   const { signedIn } = useIdentity();
   const dispatch = useAppDispatch();
   const open = useAppSelector((state) => state.navigation.open);
-  const hasUnreadRooms = useAppSelector((state) => state.room_unread.size > 0);
   const intl = useIntl();
 
   const handleClick = useCallback(() => {
@@ -191,6 +223,7 @@ export const NavigationBar: React.FC = () => {
               to='/explore'
               icon={<Icon id='' icon={SearchIcon} />}
             />
+            <RoomsButton />
             <IconLabelButton
               title={intl.formatMessage(messages.publish)}
               to={{ pathname: '/publish', state: { focusTarget: false } }}
@@ -206,15 +239,7 @@ export const NavigationBar: React.FC = () => {
           aria-label={intl.formatMessage(messages.menu)}
           type='button'
         >
-          {/* momodo: on phones "그룹 메시지" lives inside this menu, so a dot here
-              says some room has new messages */}
-          <IconWithBadge
-            id=''
-            icon={MenuIcon}
-            count={0}
-            issueBadge={hasUnreadRooms}
-            className=''
-          />
+          <Icon id='' icon={MenuIcon} />
         </button>
       </div>
     </div>

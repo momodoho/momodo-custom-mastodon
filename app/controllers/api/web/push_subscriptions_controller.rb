@@ -15,7 +15,9 @@ class Api::Web::PushSubscriptionsController < Api::Web::BaseController
   end
 
   def update
-    @push_subscription.update!(data: data_params)
+    # momodo: merge, so a client that doesn't know an alert type (the web UI's
+    # column settings don't list "room_message") can't switch it off by omission.
+    @push_subscription.update!(data: (@push_subscription.data || {}).deep_merge(data_params.to_h.deep_stringify_keys))
     render json: @push_subscription, serializer: REST::WebPushSubscriptionSerializer
   end
 
@@ -48,10 +50,20 @@ class Api::Web::PushSubscriptionsController < Api::Web::BaseController
   end
 
   def default_subscription_data
-    {
+    # momodo: another account of this browser already gets pushes on this
+    # endpoint: start from its choices instead of the defaults.
+    sibling_subscription_data || {
       policy: 'all',
-      alerts: Notification::TYPES.index_with { alerts_enabled },
+      alerts: ::Web::PushSubscription::ALERT_TYPES.index_with { alerts_enabled },
     }.deep_stringify_keys
+  end
+
+  def sibling_subscription_data
+    ring_user_ids = SessionActivation.where(session_id: AccountRing.read(cookies)).select(:user_id)
+
+    ::Web::PushSubscription.where(endpoint: subscription_params[:endpoint], user_id: ring_user_ids)
+      .where.not(user_id: active_session.user_id)
+      .order(updated_at: :desc).first&.data&.deep_dup
   end
 
   def alerts_enabled
@@ -84,6 +96,6 @@ class Api::Web::PushSubscriptionsController < Api::Web::BaseController
   end
 
   def data_params
-    @data_params ||= params.expect(data: [:policy, alerts: Notification::TYPES])
+    @data_params ||= params.expect(data: [:policy, alerts: ::Web::PushSubscription::ALERT_TYPES.map(&:to_sym)])
   end
 end

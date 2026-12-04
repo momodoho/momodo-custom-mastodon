@@ -11,6 +11,7 @@ import ready from 'mastodon/ready';
 import { store } from 'mastodon/store';
 
 import { isDevelopment, isProduction } from './utils/environment';
+import { switchAccountFromUrl } from './utils/momodo_account_from_url';
 
 function main() {
   perf.start('main()');
@@ -23,6 +24,9 @@ function main() {
     const props = JSON.parse(
       mountNode.getAttribute('data-props') ?? '{}',
     ) as Record<string, unknown>;
+
+    // momodo: notification opened for another account of this browser
+    if (await switchAccountFromUrl()) return;
 
     if (reduceMotion) {
       Globals.assign({

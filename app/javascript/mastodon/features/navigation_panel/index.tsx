@@ -27,6 +27,7 @@ import PublicIcon from '@/material-icons/400-24px/public.svg?react';
 import ReplyIcon from '@/material-icons/400-24px/reply.svg?react';
 import ScheduleIcon from '@/material-icons/400-24px/schedule.svg?react';
 import SettingsIcon from '@/material-icons/400-24px/settings.svg?react';
+import SmartphoneIcon from '@/material-icons/400-24px/smartphone.svg?react';
 import StarActiveIcon from '@/material-icons/400-24px/star-fill.svg?react';
 import StarIcon from '@/material-icons/400-24px/star.svg?react';
 import TrendingUpIcon from '@/material-icons/400-24px/trending_up.svg?react';
@@ -79,6 +80,10 @@ const messages = defineMessages({
   },
   direct: { id: 'navigation_bar.direct', defaultMessage: 'Private mentions' },
   rooms: { id: 'navigation_bar.rooms', defaultMessage: 'Rooms' },
+  webApp: {
+    id: 'navigation_bar.web_app',
+    defaultMessage: 'App & notifications',
+  },
   scheduledStatuses: {
     id: 'navigation_bar.scheduled_statuses',
     defaultMessage: 'Scheduled posts',
@@ -432,6 +437,17 @@ export const NavigationPanel: React.FC<{ multiColumn?: boolean }> = ({
                 icon='cog'
                 iconComponent={SettingsIcon}
                 text={intl.formatMessage(messages.preferences)}
+              />
+            </li>
+
+            {/* momodo: install as an app + push notifications (settings/web_app) */}
+            <li>
+              <ColumnLink
+                transparent
+                href='/settings/web_app'
+                icon='smartphone'
+                iconComponent={SmartphoneIcon}
+                text={intl.formatMessage(messages.webApp)}
               />
             </li>
 

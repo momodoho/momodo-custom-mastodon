@@ -23,6 +23,12 @@ namespace :settings do
 
   resource :export, only: [:show, :create]
 
+  # momodo: 웹앱 — install as an app (PWA) + push notifications for every account of the browser
+  resource :web_app, only: [:show, :update, :destroy], controller: :web_app do
+    post :state
+    post :test
+  end
+
   namespace :exports, constraints: { format: :csv } do
     resources :follows, only: :index, controller: :following_accounts
     resources :blocks, only: :index, controller: :blocked_accounts

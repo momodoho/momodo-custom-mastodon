@@ -43,6 +43,9 @@ SimpleNavigation::Configuration.run do |navigation|
       s.item :export, safe_join([material_symbol('cloud_download'), t('settings.export')]), settings_export_path
     end
 
+    # momodo: 웹앱 (install as an app, push notifications)
+    n.item :web_app, safe_join([material_symbol('smartphone'), t('settings.web_app')]), settings_web_app_path, if: -> { current_user.functional? && !self_destruct }
+
     n.item :user_invites, safe_join([material_symbol('person_add'), t('invites.title')]), invites_path, if: -> { current_user.can?(:invite_users) && current_user.functional? && !self_destruct }
     n.item :development, safe_join([material_symbol('code'), t('settings.development')]), settings_applications_path, highlights_on: %r{/settings/applications}, if: -> { current_user.functional? && !self_destruct }
 

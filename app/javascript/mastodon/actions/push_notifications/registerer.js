@@ -71,6 +71,12 @@ export function register () {
             // to the endpoint saved in the backend, the subscription is valid
             if (subscriptionServerKey === currentServerKey && subscription.endpoint === serverEndpoint) {
               return subscription;
+            } else if (subscriptionServerKey === currentServerKey) {
+              // momodo: same key, but this account's session isn't attached to
+              // the browser's subscription yet (account ring: another account
+              // created it). Attach it instead of re-subscribing, which would
+              // give the browser a new endpoint and silence the other accounts.
+              return sendSubscriptionToBackend(subscription);
             } else {
               // Something went wrong, try to subscribe again
               return unsubscribe({ registration, subscription }).then(subscribe).then(

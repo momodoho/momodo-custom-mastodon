@@ -33,8 +33,24 @@ class Web::PushSubscription < ApplicationRecord
 
   generates_token_for :unsubscribe, expires_in: Web::PushNotificationWorker::TTL
 
+  # momodo: alert types that are not Mastodon notifications. "room_message" =
+  # a new message in one of my group-message rooms (Web::RoomMessagePushWorker).
+  MOMODO_ALERT_TYPES = %w(room_message).freeze
+  ALERT_TYPES = (Notification::TYPES.map(&:to_s) + MOMODO_ALERT_TYPES).freeze
+
   def pushable?(notification)
     policy_allows_notification?(notification) && alert_enabled_for_notification_type?(notification)
+  end
+
+  # momodo: room members chose each other, so only the "nobody" policy applies.
+  def pushable_room_message?
+    data&.dig('policy') != 'none' && truthy?(data&.dig('alerts', 'room_message'))
+  end
+
+  # momodo: the same browser receives pushes for several accounts (account
+  # ring). Then each push says which account it is for.
+  def shared_endpoint?
+    self.class.where(endpoint: endpoint).where.not(user_id: user_id).exists?
   end
 
   class << self

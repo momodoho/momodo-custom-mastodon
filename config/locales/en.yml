@@ -2170,6 +2170,7 @@ en:
     statuses_cleanup: Automated post deletion
     strikes: Moderation strikes
     two_factor_authentication: Two-factor Auth
+    web_app: Web app
     webauthn_authentication: Security keys
   severed_relationships:
     download: Download (%{count})
@@ -2474,6 +2475,65 @@ en:
     verification: Verification
     verified_links: Your verified links
     website_verification: Website verification
+  web_app:
+    install:
+      android:
+        step1: Open this site in Chrome.
+        step2: Tap the ⋮ menu at the top right, then "Install app" or "Add to Home screen".
+        step3: Open it from the new icon on your home screen.
+        title: Android (Chrome)
+      desktop:
+        step1: Click the install icon at the right of the address bar, or "Install app" in the menu.
+        title: Computer (Chrome, Edge)
+      hint: Install this site on your home screen and use it like an app, no app store needed. You stay logged in.
+      install_button: Install now
+      installed: You are using the installed app.
+      ios:
+        requirement: On iPhone, notifications need iOS 16.4 or later and the app added to the home screen.
+        step1: Open this site in Safari.
+        step2: Tap the Share button (square with an arrow), then "Add to Home Screen".
+        step3: Open it from the new icon on your home screen, then turn on notifications on this page.
+        title: iPhone, iPad (Safari)
+      qr_hint: Scan with your phone camera to open this site.
+      title: Install as an app
+    push:
+      accounts_hint: The accounts logged in on this browser. Accounts you add show up here too.
+      accounts_title: Accounts to notify
+      denied: Notifications are blocked for this site. Allow them in your browser or phone settings, then try again.
+      disable: Turn off on this device
+      enable: Turn on for this device
+      error: Something went wrong. Please try again in a moment.
+      hint: Sends notifications to this device (browser). Turn them on separately on your phone and computer.
+      ios_install: On iPhone, add this site to your home screen first, then open this page from that app to turn on notifications.
+      no_server_key: The server has no push key, so it cannot send notifications. Please tell an administrator.
+      room_message_media:
+        one: Photo
+        other: "%{count} photos"
+      save: Save
+      saved: Saved.
+      status_off: Notifications are off on this device.
+      status_on: This device receives notifications.
+      test: Send a test notification
+      test_body: Notifications for %{acct} are working.
+      test_failed: Could not send the test notification. Try turning notifications off and on again.
+      test_sent: Test notification sent (%{sent}/%{total}). If it does not arrive within a few seconds, check your phone's notification settings.
+      test_title: Notification test
+      title: Push notifications
+      types:
+        admin_report: New report (admin)
+        admin_sign_up: New sign-up (admin)
+        favourite: Favorites
+        follow: New followers
+        follow_request: Follow requests
+        mention: Mentions and replies
+        poll: Poll results
+        quote: Quotes
+        reblog: Boosts
+        room_message: Group messages
+        status: New posts from accounts you get notified about
+        update: Edits of posts you boosted
+      types_title: Notification types
+      unsupported: This browser does not support push notifications.
   webauthn_credentials:
     add: Add new security key
     create:
