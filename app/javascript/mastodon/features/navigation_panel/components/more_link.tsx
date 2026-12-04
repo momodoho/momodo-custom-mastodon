@@ -38,6 +38,10 @@ const messages = defineMessages({
     id: 'navigation_bar.import_export',
     defaultMessage: 'Import and export',
   },
+  webApp: {
+    id: 'navigation_bar.web_app',
+    defaultMessage: 'App & notifications',
+  },
   privacyAndReach: {
     id: 'navigation_bar.privacy_and_reach',
     defaultMessage: 'Privacy and reach',
@@ -86,6 +90,11 @@ export const MoreLink: React.FC<{ compact?: boolean }> = ({
       {
         href: '/settings/export',
         text: intl.formatMessage(messages.importExport),
+      },
+      // momodo: install as an app + push notifications (settings/web_app)
+      {
+        href: '/settings/web_app',
+        text: intl.formatMessage(messages.webApp),
       },
     ];
 
