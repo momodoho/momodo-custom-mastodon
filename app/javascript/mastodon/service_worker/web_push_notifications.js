@@ -92,7 +92,7 @@ const withAccount = (url, recipient) => {
 
 // momodo: when this browser gets pushes for several accounts, say which one.
 const withRecipientLabel = (title, recipient) =>
-  recipient && recipient.shared ? `${title} · @${recipient.acct}` : title;
+  recipient && recipient.shared ? `[@${recipient.acct}] ${title}` : title;
 
 const isShowingUrl = (url) =>
   self.clients.matchAll({ type: 'window' }).then(clientList =>
