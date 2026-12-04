@@ -30,7 +30,9 @@ class SessionActivation < ApplicationRecord
 
   DEFAULT_SCOPES = %w(read write follow).freeze
 
-  scope :latest, -> { order(id: :desc) }
+  # momodo: most recently *used* first (upstream: most recently created), so that
+  # `purge_old` drops idle sessions rather than the one in daily use.
+  scope :latest, -> { order(updated_at: :desc, id: :desc) }
 
   class << self
     def active?(id)

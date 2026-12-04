@@ -2,9 +2,18 @@
 
 require 'devise/strategies/authenticatable'
 
+# momodo: day on which the long-lived login cookies were last sent (kept in the
+# Rails session). See after_fetch.
+LOGIN_COOKIES_SENT_ON = 'login_cookies_sent_on'
+
 Warden::Manager.after_set_user except: :fetch do |user, warden|
   session_id = warden.cookies.signed['_session_id'] || warden.raw_session['auth_id']
-  session_id = user.activate_session(warden.request) unless user.session_activations.active?(session_id)
+
+  unless user.session_activations.active?(session_id)
+    # Signing in again to an account this browser already holds re-uses its
+    # session; piling up new ones would evict sessions on the user's other devices.
+    session_id = AccountRing.session_id_for(warden.cookies, user) || user.activate_session(warden.request)
+  end
 
   warden.cookies.signed['_session_id'] = {
     value: session_id,
@@ -12,23 +21,40 @@ Warden::Manager.after_set_user except: :fetch do |user, warden|
     httponly: true,
     same_site: :lax,
   }
+  warden.raw_session[LOGIN_COOKIES_SENT_ON] = Time.now.utc.to_date.iso8601
 
   # Register the now-active session in this browser's multi-account ring.
   AccountRing.add(warden.cookies, session_id)
 end
 
-Warden::Manager.after_fetch do |user, warden|
+Warden::Manager.after_fetch do |user, warden, options|
   session_id = warden.cookies.signed['_session_id'] || warden.raw_session['auth_id']
+  session    = SessionActivation.find_by(session_id: session_id) if session_id
 
-  if session_id && (session = user.session_activations.find_by(session_id: session_id))
+  if session && session.user_id != user.id && warden.cookies.signed['_session_id'].present?
+    # The Rails session names another account than `_session_id`: a slow response
+    # from before an account switch put the old `_mastodon_session` back. Follow
+    # `_session_id` (as `SessionActivationRememberable` does). Logging out here
+    # would destroy the session of the account that was just switched to.
+    warden.set_user(session.user, scope: options[:scope])
+  elsif session && session.user_id == user.id
     session.update(ip: warden.request.remote_ip) if session.ip != warden.request.remote_ip
 
-    warden.cookies.signed['_session_id'] = {
-      value: session_id,
-      expires: 1.year.from_now,
-      httponly: true,
-      same_site: :lax,
-    }
+    # Upstream re-sends `_session_id` with every response. With several accounts
+    # in one browser that lets a slow response undo a switch, so extend the
+    # cookies once a day instead.
+    today = Time.now.utc.to_date.iso8601
+
+    if warden.raw_session[LOGIN_COOKIES_SENT_ON] != today
+      warden.raw_session[LOGIN_COOKIES_SENT_ON] = today
+      warden.cookies.signed['_session_id'] = {
+        value: session_id,
+        expires: 1.year.from_now,
+        httponly: true,
+        same_site: :lax,
+      }
+      AccountRing.refresh(warden.cookies)
+    end
 
     # Seed the ring for sessions created before multi-account existed.
     AccountRing.add(warden.cookies, session_id)
@@ -38,12 +64,19 @@ Warden::Manager.after_fetch do |user, warden|
   end
 end
 
-Warden::Manager.before_logout do |_, warden|
+Warden::Manager.before_logout do |user, warden|
   # When adding another account we sign the current user out of Warden but must
   # keep their SessionActivation + token alive so they stay switchable.
   next if warden.request.env['mastodon.preserve_session']
 
-  SessionActivation.deactivate warden.cookies.signed['_session_id']
+  session_id = warden.cookies.signed['_session_id']
+
+  # Never revoke a session that belongs to a different account in the ring.
+  if user.nil? || user.session_activations.active?(session_id)
+    SessionActivation.deactivate session_id
+    AccountRing.remove(warden.cookies, session_id)
+  end
+
   warden.cookies.delete('_session_id')
 end
 

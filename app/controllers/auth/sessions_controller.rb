@@ -28,6 +28,10 @@ class Auth::SessionsController < Devise::SessionsController
     p.form_action(false)
   end
 
+  # Two-factor and sign-in token authentication flows are implemented as a two-step flow, which
+  # entirely bypass the normal `create` method by prepending a `before_action` filter calling
+  # `ensure_first_authentication_step`, as `Devise::SessionsController#create` supports only
+  # one-step authentication through `warden.authenticate!`.
   def create
     # If someone is already signed in, this login is an "add account" action:
     # detach the current user from Warden (keeping their session) so the posted
@@ -41,6 +45,9 @@ class Auth::SessionsController < Devise::SessionsController
 
       on_authentication_success(resource, :password) unless @on_authentication_success_called
     end
+  ensure
+    # A failed login leaves `create` through `throw :warden`.
+    restore_preserved_session! unless @on_authentication_success_called
   end
 
   def destroy
@@ -54,7 +61,7 @@ class Auth::SessionsController < Devise::SessionsController
   # In "add account" mode we deliberately show the login form to an already
   # signed-in user so they can add another account to the browser's ring.
   def adding_account?
-    truthy_param?(:add)
+    truthy_param?(:add) || request.env['mastodon.adding_account'].present?
   end
   helper_method :adding_account?
 
@@ -74,7 +81,12 @@ class Auth::SessionsController < Devise::SessionsController
     # log that user straight back out and Devise would fail the request with
     # "invalid e-mail address or password".
     return if @on_authentication_success_called || user_params[:email].blank?
-    return unless user_signed_in?
+
+    # Look at what the browser sent, not at `user_signed_in?`: that one runs the
+    # login strategies, i.e. signs in with the submitted password right away, and
+    # detaching *that* leaves an orphaned session behind on every login.
+    @preserved_session = SessionActivation.find_by(session_id: submitted_session_id) if submitted_session_id.present?
+    return if @preserved_session.nil?
 
     request.env['mastodon.preserve_session'] = true
     sign_out(:user)
@@ -95,25 +107,43 @@ class Auth::SessionsController < Devise::SessionsController
     request.env['mastodon.preserve_session'] = false
   end
 
-  def find_user
+  # Adding an account failed (e.g. mistyped password): put the account that was
+  # signed in back, and let the re-rendered form stay in "add account" mode.
+  def restore_preserved_session!
+    return if @preserved_session.nil?
+
+    cookies.signed['_session_id'] = { value: @preserved_session.session_id, expires: 1.year.from_now, httponly: true, same_site: :lax }
+    warden.session_serializer.store(@preserved_session.user, :user)
+    warden.instance_variable_get(:@users)&.delete(:user)
+    request.env['mastodon.adding_account'] = true
+  end
+
+  # The `_session_id` the request came with, whatever happened to the jar since.
+  def submitted_session_id
+    @submitted_session_id ||= ActionDispatch::Cookies::CookieJar.build(request, request.cookies).signed['_session_id']
+  end
+
+  # Unless `allow_unverified: true` is passed, the returned user has passed
+  # the first authentication step
+  def find_user(allow_unverified: false)
     if user_params[:email].present?
-      find_user_from_params
+      find_user_from_params(allow_unverified: allow_unverified)
     elsif session[:attempt_user_id]
       User.find_by(id: session[:attempt_user_id])
     end
   end
 
-  def find_user_from_params
-    user   = User.authenticate_with_ldap(user_params) if Devise.ldap_authentication
-    user ||= User.authenticate_with_pam(user_params) if Devise.pam_authentication
-
-    if user.present?
-      @password_verified_externally = true
-      return user
+  # Unless `allow_unverified: true` is passed, the returned user has passed
+  # the first authentication step
+  def find_user_from_params(allow_external: true, allow_unverified: false)
+    if allow_external
+      user   = User.authenticate_with_ldap(user_params) if Devise.ldap_authentication
+      user ||= User.authenticate_with_pam(user_params) if Devise.pam_authentication
+      return user if user.present?
     end
 
     user = User.find_for_authentication(email: user_params[:email])
-    user if user&.encrypted_password.present?
+    user if user&.encrypted_password.present? && (allow_unverified || user.valid_password?(user_params[:password]))
   end
 
   def user_params
@@ -147,7 +177,8 @@ class Auth::SessionsController < Devise::SessionsController
   end
 
   def check_suspicious!
-    user = find_user
+    # Password verification is skipped at this stage, it will happen later if necessary
+    user = find_user(allow_unverified: true)
     @login_is_suspicious = suspicious_sign_in?(user) unless user.nil?
   end
 
@@ -168,9 +199,37 @@ class Auth::SessionsController < Devise::SessionsController
     redirect_to new_user_session_path, alert: I18n.t('devise.failure.timeout')
   end
 
+  # This should only ever be called with a `user` that has passed password authentication
   def register_attempt_in_session(user)
     session[:attempt_user_id]         = user.id
     session[:attempt_user_updated_at] = user.updated_at.to_s
+  end
+
+  # Return a `User` object if the current user has previously passed the first authentication step,
+  # and otherwise call the provided block if they are just now passing it.
+  def ensure_first_authentication_step(allow_external: false)
+    if user_params[:email].present?
+      user = self.resource = find_user_from_params(allow_external:)
+
+      yield user if user
+
+      return nil
+    end
+
+    if session[:attempt_user_id]
+      user = User.find_by(id: session[:attempt_user_id])
+      return if user.nil?
+
+      # If the user record has changed since the attempt has been recorded,
+      # its password or email could have changed, and we have to revoke they
+      # attempt.
+      if session[:attempt_user_updated_at] != user.updated_at.to_s
+        restart_session
+        return
+      end
+
+      self.resource = user
+    end
   end
 
   def clear_attempt_from_session

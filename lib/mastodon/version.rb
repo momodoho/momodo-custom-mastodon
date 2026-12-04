@@ -13,7 +13,7 @@ module Mastodon
     end
 
     def patch
-      5 # momodo: v4.7.2~4.7.5 security fixes are backported (UPGRADING §1-d)
+      7 # momodo: v4.7.2~4.7.7 security fixes are backported (UPGRADING §1-d, §1-e)
     end
 
     def default_prerelease

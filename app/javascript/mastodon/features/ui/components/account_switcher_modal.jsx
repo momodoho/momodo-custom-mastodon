@@ -29,6 +29,12 @@ const apiRequest = (url, method) => fetch(url, {
     'X-CSRF-Token': csrfToken(),
     'X-Requested-With': 'XMLHttpRequest',
   },
+}).then((response) => {
+  if (!response.ok) {
+    throw Object.assign(new Error(response.statusText), { status: response.status });
+  }
+
+  return response;
 });
 
 const AccountSwitcherModal = ({ onClose }) => {
@@ -45,7 +51,17 @@ const AccountSwitcherModal = ({ onClose }) => {
 
     apiRequest(`/auth/accounts/switch?id=${encodeURIComponent(account.id)}`, 'POST')
       .then(() => { window.location.href = '/home'; })
-      .catch(() => { setBusy(false); });
+      .catch((error) => {
+        if (error.status === 404) {
+          // That account's session is gone: ask for its password again.
+          window.location.href = '/auth/sign_in?add=1';
+        } else if (error.status) {
+          // Stale page (e.g. switched in another tab): start from a fresh one.
+          window.location.reload();
+        } else {
+          setBusy(false);
+        }
+      });
   }, [busy]);
 
   const handleKeyDown = useCallback((account) => (e) => {

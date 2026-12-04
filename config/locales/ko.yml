@@ -241,6 +241,7 @@ ko:
         update_ip_block: IP 규칙 수정
         update_report: 신고 업데이트
         update_status: 게시물 수정
+        update_tag: 해시태그 수정
         update_user_role: 역할 수정
         update_username_block: 사용자명 규칙 업데이트
       actions:

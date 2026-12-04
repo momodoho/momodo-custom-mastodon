@@ -8,9 +8,13 @@ class Auth::AccountSessionsController < ApplicationController
 
   # Switch the active account to another account already in this browser's ring.
   def switch
-    target = ring_session_for(params[:id])
+    target = ring_sessions_for(params[:id]).first
 
-    activate(target) if target&.user
+    # Its session was revoked (e.g. password change): the client has to ask for
+    # the password again rather than pretend the switch worked.
+    return head 404 if target.nil?
+
+    activate(target)
 
     head 204
   end
@@ -18,14 +22,15 @@ class Auth::AccountSessionsController < ApplicationController
   # Remove a single account from the ring and revoke its session. If it was the
   # active account, fall back to another account in the ring (or full logout).
   def remove
-    target = ring_session_for(params[:id])
+    targets    = ring_sessions_for(params[:id])
+    was_active = targets.any? { |target| target.session_id == current_session&.session_id }
 
-    if target
-      was_active = target.session_id == current_session&.session_id
-      AccountRing.remove(cookies, target.session_id)
+    targets.each do |target|
       target.destroy! # deactivates the SessionActivation + its access token
-      activate_remaining_or_logout if was_active
+      AccountRing.remove(cookies, target.session_id)
     end
+
+    activate_remaining_or_logout if was_active
 
     head 204
   end
@@ -41,14 +46,16 @@ class Auth::AccountSessionsController < ApplicationController
 
   private
 
-  # Resolve a public account id to one of *this browser's* ring sessions. The
-  # ring cookie is signed, so only genuinely-authenticated accounts resolve.
-  def ring_session_for(account_id)
-    ids = AccountRing.read(cookies)
-    return if account_id.blank? || ids.blank?
+  # Resolve a public account id to *this browser's* ring sessions, newest first.
+  # The ring cookie is signed, so only genuinely-authenticated accounts resolve.
+  def ring_sessions_for(account_id)
+    ring_sessions.select { |session| session.user&.account&.id&.to_s == account_id.to_s }
+  end
 
-    SessionActivation.where(session_id: ids).includes(user: :account)
-      .find { |session| session.user&.account&.id&.to_s == account_id.to_s }
+  def ring_sessions
+    ids = AccountRing.read(cookies)
+
+    SessionActivation.where(session_id: ids).includes(user: :account).sort_by { |session| -ids.index(session.session_id) }
   end
 
   def activate(activation)
@@ -61,10 +68,9 @@ class Auth::AccountSessionsController < ApplicationController
   end
 
   def activate_remaining_or_logout
-    next_id      = AccountRing.read(cookies).last
-    next_session = next_id && SessionActivation.includes(:user).find_by(session_id: next_id)
+    next_session = ring_sessions.first
 
-    if next_session&.user
+    if next_session
       activate(next_session)
     else
       AccountRing.clear(cookies)

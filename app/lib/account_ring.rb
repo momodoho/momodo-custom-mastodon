@@ -13,6 +13,9 @@
 module AccountRing
   COOKIE = '_session_ids'
 
+  # How many accounts one browser can hold (a cookie is limited to 4KB).
+  LIMIT = 20
+
   module_function
 
   def read(cookies)
@@ -22,9 +25,11 @@ module AccountRing
   end
 
   def write(cookies, ids)
-    limit = Rails.configuration.x.max_session_activations
+    # Drop dead sessions first, so they can't push live accounts out of the ring.
+    live = SessionActivation.where(session_id: ids).pluck(:session_id)
+
     cookies.signed[COOKIE] = {
-      value: ids.uniq.last(limit).to_json,
+      value: (ids.uniq & live).last(LIMIT).to_json,
       expires: 1.year.from_now,
       httponly: true,
       same_site: :lax,
@@ -34,11 +39,29 @@ module AccountRing
   def add(cookies, id)
     return if id.blank?
 
-    write(cookies, read(cookies) + [id])
+    ids = read(cookies)
+
+    # Only write on an actual change: a cookie re-sent with every response lets a
+    # slow response from before a login/switch overwrite the newer ring.
+    write(cookies, ids + [id]) unless ids.include?(id)
   end
 
   def remove(cookies, id)
-    write(cookies, read(cookies) - [id])
+    ids = read(cookies)
+
+    write(cookies, ids - [id]) if ids.include?(id)
+  end
+
+  # Extend the cookie's lifetime without changing its contents.
+  def refresh(cookies)
+    write(cookies, read(cookies))
+  end
+
+  # This browser's usable session for `user`, if it already has one. A session
+  # whose token was revoked is not usable: signing in again must replace it.
+  def session_id_for(cookies, user)
+    user.session_activations.where(session_id: read(cookies)).includes(:access_token)
+      .reverse_order.find { |session| session.access_token&.accessible? }&.session_id
   end
 
   def clear(cookies)
