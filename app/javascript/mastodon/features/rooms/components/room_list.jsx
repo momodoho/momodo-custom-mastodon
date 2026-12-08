@@ -10,9 +10,10 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import AddCommentIcon from '@/material-icons/400-24px/add_comment.svg?react';
 import SearchIcon from '@/material-icons/400-24px/search.svg?react';
-import { fetchRooms, createRoom } from 'mastodon/actions/rooms';
+import { fetchRooms, createRoom, latestRoomStatusId } from 'mastodon/actions/rooms';
 import { Icon } from 'mastodon/components/icon';
 import { RelativeTimestamp } from 'mastodon/components/relative_timestamp';
+import { compareId } from 'mastodon/compare_id';
 import { me } from 'mastodon/initial_state';
 
 import { RoomAvatar } from './room_avatar';
@@ -43,13 +44,20 @@ const snippetFromStatus = (status, intl) => {
   return '';
 };
 
+// The room list snapshot can be newer than what we heard live (fetched again
+// after the tab was asleep).
+const newerSnapshot = (room, status) => {
+  const snapshotId = room.getIn(['last_message', 'id']);
+  return !!snapshotId && compareId(snapshotId, status.get('id')) > 0;
+};
+
 const RoomListItem = ({ room, active, unread, intl }) => {
   const id = room.get('id');
 
-  // Prefer the live timeline (updated in real time over the stream) and fall
-  // back to the snapshot the API sent with the room list.
+  // The newest message we know of: one that arrived live (open room or my own
+  // stream), or the snapshot the API sent with the room list, whichever is newer.
   const live = useSelector((state) => {
-    const sid = state.getIn(['timelines', `room:${id}`, 'items', 0]);
+    const sid = latestRoomStatusId(room, state.get('timelines'));
     return sid ? state.getIn(['statuses', sid]) : null;
   });
 
@@ -57,7 +65,7 @@ const RoomListItem = ({ room, active, unread, intl }) => {
   let when = null;
   let mine = false;
 
-  if (live) {
+  if (live && !newerSnapshot(room, live)) {
     text = snippetFromStatus(live, intl);
     when = live.get('created_at');
     mine = live.get('account') === me;
@@ -118,6 +126,17 @@ export const RoomList = ({ activeId, creating, onCreatingChange }) => {
 
   useEffect(() => {
     dispatch(fetchRooms());
+
+    // Back to the tab (or the phone woke up): the list may have missed
+    // messages while the connection was asleep.
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        dispatch(fetchRooms()).catch(() => undefined);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [dispatch]);
 
   const items = useMemo(() => {
@@ -125,11 +144,15 @@ export const RoomList = ({ activeId, creating, onCreatingChange }) => {
     const q = query.trim().toLowerCase();
     const filtered = q ? list.filter((room) => (room.get('title') || '').toLowerCase().includes(q)) : list;
 
-    // Newest activity first, like a DM inbox (live timeline beats the snapshot).
+    // Newest activity first, like a DM inbox.
     const lastActivity = (room) => {
-      const sid = timelines.getIn([`room:${room.get('id')}`, 'items', 0]);
+      const sid = latestRoomStatusId(room, timelines);
       const live = sid ? statuses.getIn([sid, 'created_at']) : null;
-      return live || room.getIn(['last_message', 'created_at']) || '';
+      const snapshot = room.getIn(['last_message', 'created_at']);
+      if (live && snapshot) {
+        return live > snapshot ? live : snapshot;
+      }
+      return live || snapshot || '';
     };
 
     return filtered.sort((a, b) => {

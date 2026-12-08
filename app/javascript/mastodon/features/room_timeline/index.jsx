@@ -17,7 +17,7 @@ import GroupsIcon from '@/material-icons/400-24px/groups.svg?react';
 import LogoutIcon from '@/material-icons/400-24px/logout.svg?react';
 import PersonAddIcon from '@/material-icons/400-24px/person_add.svg?react';
 import { openModal } from 'mastodon/actions/modal';
-import { fetchRoom, fetchRoomPins, fetchRooms, leaveRoom, destroyRoom, markRoomRead } from 'mastodon/actions/rooms';
+import { catchUpRoomTimeline, fetchRoom, fetchRoomPins, fetchRooms, leaveRoom, destroyRoom, markRoomRead } from 'mastodon/actions/rooms';
 import { Icon } from 'mastodon/components/icon';
 import { connectRoomStream } from 'mastodon/actions/streaming';
 import { expandRoomTimeline } from 'mastodon/actions/timelines';
@@ -57,6 +57,10 @@ const mapStateToProps = (state, props) => ({
 });
 
 const MARK_READ_DELAY = 2000;
+// momodo: safety net while a room is on screen — the stream should bring every
+// message, but a half-dead connection (phone, flaky network) can drop some
+// silently. One cheap "anything newer?" request.
+const CATCH_UP_INTERVAL = 30 * 1000;
 
 class RoomTimeline extends PureComponent {
 
@@ -125,14 +129,27 @@ class RoomTimeline extends PureComponent {
     const { id } = this.props.params;
 
     dispatch(fetchRoom(id));
-    dispatch(expandRoomTimeline(id));
+    // Opened before: add what came in meanwhile instead of reloading.
+    dispatch(catchUpRoomTimeline(id));
     dispatch(fetchRoomPins(id));
 
     this.disconnect = dispatch(connectRoomStream(id));
 
     this.markRead();
     document.addEventListener('visibilitychange', this.handleVisibility);
+    window.addEventListener('online', this.catchUp);
+    this.catchUpTimer = setInterval(this.handleTick, CATCH_UP_INTERVAL);
   }
+
+  catchUp = () => {
+    this.props.dispatch(catchUpRoomTimeline(this.props.params.id));
+  };
+
+  handleTick = () => {
+    if (document.visibilityState === 'visible') {
+      this.catchUp();
+    }
+  };
 
   // momodo: unread badge. Opening a room reads it. While it stays open, new
   // messages arriving over the stream are read too — batched (one request per
@@ -158,7 +175,14 @@ class RoomTimeline extends PureComponent {
   };
 
   handleVisibility = () => {
-    if (document.visibilityState === 'visible' && this.pendingRead) {
+    if (document.visibilityState !== 'visible') {
+      return;
+    }
+
+    // Back to the tab (or the phone woke up): fetch what the stream may have missed.
+    this.catchUp();
+
+    if (this.pendingRead) {
       this.markRead();
     }
   };
@@ -173,7 +197,7 @@ class RoomTimeline extends PureComponent {
       }
 
       dispatch(fetchRoom(id));
-      dispatch(expandRoomTimeline(id));
+      dispatch(catchUpRoomTimeline(id));
       dispatch(fetchRoomPins(id));
 
       this.disconnect = dispatch(connectRoomStream(id));
@@ -186,7 +210,9 @@ class RoomTimeline extends PureComponent {
 
   componentWillUnmount () {
     clearTimeout(this.markReadTimer);
+    clearInterval(this.catchUpTimer);
     document.removeEventListener('visibilitychange', this.handleVisibility);
+    window.removeEventListener('online', this.catchUp);
 
     if (this.disconnect) {
       this.disconnect();

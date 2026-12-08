@@ -5,6 +5,7 @@ import {
   ROOM_FETCH_SUCCESS,
   ROOM_FETCH_FAIL,
   ROOM_DESTROYED,
+  ROOM_LAST_STATUS,
 } from '../actions/rooms';
 
 const initialState = ImmutableMap();
@@ -31,6 +32,11 @@ export default function rooms(state = initialState, action) {
   // can be told it was blown up instead of staring at a stale timeline.
   case ROOM_DESTROYED:
     return state.set(action.id, ImmutableMap({ id: action.id, deleted: true }));
+  // momodo: a new message heard over my own stream (room list stays live)
+  case ROOM_LAST_STATUS:
+    return state.get(action.id) && !state.getIn([action.id, 'deleted'])
+      ? state.setIn([action.id, 'last_status_id'], action.statusId)
+      : state;
   default:
     return state;
   }

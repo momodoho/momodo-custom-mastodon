@@ -40,6 +40,11 @@ export const loadPending = timeline => ({
   timeline,
 });
 
+// momodo: a group message room is a chat. Its new messages always go straight
+// into the list: the "show new posts with a button" preference (pending items)
+// would hide them, since the room view has no such button.
+const isRoomTimeline = (timelineId) => typeof timelineId === 'string' && timelineId.startsWith('room:');
+
 export function updateTimeline(timeline, status, { accept = undefined, bogusQuotePolicy = false } = {}) {
   return (dispatch, getState) => {
     if (typeof accept === 'function' && !accept(status)) {
@@ -59,7 +64,7 @@ export function updateTimeline(timeline, status, { accept = undefined, bogusQuot
       type: TIMELINE_UPDATE,
       timeline,
       status,
-      usePendingItems: preferPendingItems,
+      usePendingItems: preferPendingItems && !isRoomTimeline(timeline),
     });
 
     if (timeline === 'home') {
@@ -119,7 +124,7 @@ export function expandTimeline(timelineId, path, params = {}) {
       const next = getLinks(response).refs.find(link => link.rel === 'next');
 
       dispatch(importFetchedStatuses(response.data));
-      dispatch(expandTimelineSuccess(timelineId, response.data, next ? next.uri : null, response.status === 206, isLoadingRecent, isLoadingMore, isLoadingRecent && preferPendingItems));
+      dispatch(expandTimelineSuccess(timelineId, response.data, next ? next.uri : null, response.status === 206, isLoadingRecent, isLoadingMore, isLoadingRecent && preferPendingItems && !isRoomTimeline(timelineId)));
 
       if (timelineId === 'home' && !isLoadingMore && !isLoadingRecent) {
         const now = new Date();

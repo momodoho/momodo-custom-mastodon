@@ -132,7 +132,9 @@ const updateTimeline = (state, timeline, statusId, usePendingItems) => {
 
   return state.update(timeline, initialTimeline, map => map.withMutations(mMap => {
     if (!top) mMap.set('unread', unread + 1);
-    if (top && ids.size > 40) newIds = newIds.take(20);
+    // momodo: never trim a group message room — the reader may have scrolled
+    // up through older messages, which would vanish under them.
+    if (top && ids.size > 40 && !timeline.startsWith('room:')) newIds = newIds.take(20);
     mMap.set('items', newIds.unshift(statusId));
   }));
 };
@@ -189,9 +191,15 @@ const updateTop = (state, timeline, top) => {
   }));
 };
 
-const reconnectTimeline = (state, usePendingItems) => {
+const reconnectTimeline = (state, usePendingItems, isRoom = false) => {
   if (state.get('online')) {
     return state;
+  }
+
+  // momodo: a room fetches what it missed itself on reconnect
+  // (catchUpRoomTimeline), so it needs no gap marker.
+  if (isRoom) {
+    return state.set('online', true);
   }
 
   return state.withMutations(mMap => {
@@ -219,7 +227,7 @@ export default function timelines(state = initialState, action) {
   case TIMELINE_SCROLL_TOP:
     return updateTop(state, action.timeline, action.top);
   case TIMELINE_CONNECT:
-    return state.update(action.timeline, initialTimeline, map => reconnectTimeline(map, action.usePendingItems));
+    return state.update(action.timeline, initialTimeline, map => reconnectTimeline(map, action.usePendingItems, action.timeline.startsWith('room:')));
   case TIMELINE_MARK_AS_PARTIAL:
     return state.update(
       action.timeline,

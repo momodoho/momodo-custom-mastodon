@@ -201,12 +201,18 @@ class PostStatusService < BaseService
 
   # momodo: room posts bypass home/list fan-out, federation, trends, hashtags and
   # e-mail. They are delivered ONLY to the room's real-time stream (members who
-  # have the room column open), and read back via the DB-backed room timeline.
+  # have the room column open) and the members' own streams (room list), and
+  # read back via the DB-backed room timeline.
   def room_postprocess_status!
     LinkCrawlWorker.perform_async(@status.id)
 
-    channel = "timeline:room:#{@room.token}"
-    PushUpdateWorker.perform_async(@status.account_id, @status.id, channel) if redis.exists?("subscribed:#{channel}")
+    begin
+      BroadcastRoomMessageService.new.call(@status)
+    rescue => e
+      # Never fail the post over real-time delivery; open rooms still catch up
+      # on their own (see catchUpRoomTimeline in the web UI).
+      Rails.logger.warn("Room message broadcast failed for status #{@status.id}: #{e.class}: #{e.message}")
+    end
 
     # momodo: web push to the other members (each chooses with the "room_message" alert)
     ::Web::RoomMessagePushWorker.enqueue(@status)

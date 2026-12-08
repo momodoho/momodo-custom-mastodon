@@ -12,7 +12,7 @@ import {
 import { updateConversations } from './conversations';
 import { processNewNotificationForGroups, refreshStaleNotificationGroups, pollRecentNotifications as pollRecentGroupNotifications } from './notification_groups';
 import { updateNotifications } from './notifications';
-import { fetchRoomPins, refreshRoom, roomDestroyed } from './rooms';
+import { catchUpRoomTimeline, fetchRoomPins, receiveRoomMessage, refreshRoom, roomDestroyed } from './rooms';
 import { updateStatus } from './statuses';
 import {
   updateTimeline,
@@ -122,6 +122,12 @@ export const connectTimelineStream = (timelineId, channelName, params = {}, opti
         // momodo: the owner renamed the room.
         case 'room.update':
           dispatch(refreshRoom(data.payload));
+          break;
+        // momodo: my own stream — a new message in one of my rooms (room list,
+        // unread markers). See BroadcastRoomMessageService.
+        case 'room.message':
+          // @ts-expect-error
+          dispatch(receiveRoomMessage(JSON.parse(data.payload)));
           break;
         case 'notification': {
           // @ts-expect-error
@@ -237,4 +243,12 @@ export const connectListStream = listId =>
  * @returns {() => void}
  */
 export const connectRoomStream = roomId =>
-  connectTimelineStream(`room:${roomId}`, 'room', { room: roomId });
+  connectTimelineStream(`room:${roomId}`, 'room', { room: roomId }, {
+    // momodo: on every (re)connect fetch what was missed while offline, and
+    // keep fetching while the stream is down.
+    // @ts-expect-error
+    fillGaps: () => catchUpRoomTimeline(roomId),
+    fallback: async (dispatch) => {
+      await dispatch(catchUpRoomTimeline(roomId));
+    },
+  });
