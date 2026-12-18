@@ -81,7 +81,7 @@ const PinItem = ({ roomId, pin, room, onClose }) => {
         </time>
       </header>
 
-      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <div
         className='room-pins-modal__item__content room-message__content'
         dangerouslySetInnerHTML={{ __html: html }}
@@ -91,6 +91,7 @@ const PinItem = ({ roomId, pin, room, onClose }) => {
       {media && media.size > 0 && (
         <div className='room-pins-modal__item__media'>
           {media.toArray().slice(0, 4).map((m, i) => (
+            // eslint-disable-next-line react/jsx-no-bind
             <button key={m.get('id')} type='button' onClick={() => handleMediaClick(i)}>
               <img src={m.get('preview_url') || m.get('url')} alt={m.get('description') || ''} />
             </button>

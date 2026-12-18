@@ -6,6 +6,8 @@ import { useCallback, useRef, useState } from 'react';
 
 import { defineMessages, useIntl } from 'react-intl';
 
+import { TextAaIcon } from '@phosphor-icons/react';
+
 import { Popover } from '@/mastodon/components/popover';
 import CodeIcon from '@/material-icons/400-24px/code.svg?react';
 import FormatBoldIcon from '@/material-icons/400-24px/format_bold.svg?react';
@@ -13,10 +15,9 @@ import FormatItalicIcon from '@/material-icons/400-24px/format_italic.svg?react'
 import FormatPaintIcon from '@/material-icons/400-24px/format_paint.svg?react';
 import FormatStrikethroughIcon from '@/material-icons/400-24px/format_strikethrough.svg?react';
 import FormatUnderlinedIcon from '@/material-icons/400-24px/format_underlined.svg?react';
-import TextFormatIcon from '@/material-icons/400-24px/text_format.svg?react';
 import VisibilityOffIcon from '@/material-icons/400-24px/visibility_off.svg?react';
 import { DropdownSelector } from 'mastodon/components/dropdown_selector';
-import { IconButton } from 'mastodon/components/icon_button';
+import { IconButton } from 'mastodon/components/button';
 
 const messages = defineMessages({
   format: { id: 'compose_form.format.title', defaultMessage: 'Text formatting' },
@@ -41,11 +42,6 @@ const FORMAT_SYNTAX = {
   codeblock: { prefix: '```\n', suffix: '\n```' },
   // momodo: text color (other colors: select the text and use the toolbar)
   color: { prefix: '{빨강:', suffix: '}' },
-};
-
-const iconStyle = {
-  height: null,
-  lineHeight: '27px',
 };
 
 export const FormatDropdown = ({ onSelect, disabled }) => {
@@ -96,19 +92,17 @@ export const FormatDropdown = ({ onSelect, disabled }) => {
 
   return (
     <div ref={setPopoverTarget}>
+      {/* momodo: same round button as the 5.0 composer footer */}
       <IconButton
-        icon='text-format'
-        iconComponent={TextFormatIcon}
-        title={intl.formatMessage(messages.format)}
+        size='sm'
+        icon={TextAaIcon}
         disabled={disabled}
         onClick={handleToggle}
         onMouseDown={registerPreviousFocusTarget}
-        expanded={isOpen}
-        active={isOpen}
-        size={18}
-        inverted
-        style={iconStyle}
-      />
+        aria-expanded={isOpen}
+      >
+        {intl.formatMessage(messages.format)}
+      </IconButton>
 
       <Popover
         isOpen={isOpen}

@@ -69,6 +69,7 @@ class Tag < ApplicationRecord
                             .group(:id).order(Arel.star.count.desc)
                         }
   scope :matches_name, ->(term) { where(arel_table[:name].lower.matches(arel_table.lower("#{sanitize_sql_like(normalize_value_for(:name, term))}%"), nil, true)) } # Search with case-sensitive to use B-tree index
+  scope :by_name_length, -> { order(Arel.sql('LENGTH(name)').asc, name: :asc) }
   scope :indexable, -> { where(Arel.sql('LENGTH(name)').lteq(HASHTAG_LENGTH_LIMIT)) }
 
   normalizes :name, with: ->(value) { HashtagNormalizer.new.normalize(value) }
@@ -139,16 +140,19 @@ class Tag < ApplicationRecord
     end
 
     def search_for(term, limit = 5, offset = 0, options = {})
-      stripped_term = term.to_s.strip
       options.reverse_merge!({ exclude_unlistable: true, exclude_unreviewed: false })
 
-      query = Tag.matches_name(stripped_term)
-      query = query.merge(Tag.listable) if options[:exclude_unlistable]
-      query = query.merge(matching_name(stripped_term).or(reviewed)) if options[:exclude_unreviewed]
-
-      query.order(Arel.sql('LENGTH(name)').asc, name: :asc)
+      search_query(term.to_s, options)
         .limit(limit)
         .offset(offset)
+        .by_name_length
+    end
+
+    def search_query(term, options)
+      matches_name(term).tap do |query|
+        query.merge!(listable) if options[:exclude_unlistable]
+        query.merge!(matching_name(term).or(reviewed)) if options[:exclude_unreviewed]
+      end
     end
 
     def find_normalized(name)

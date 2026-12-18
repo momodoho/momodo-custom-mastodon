@@ -5,7 +5,6 @@
 // every account of the browser that is ticked (Settings::WebAppController).
 
 import ready from '../mastodon/ready';
-import { decode as decodeBase64 } from '../mastodon/utils/base64';
 
 interface AccountState {
   id: string;
@@ -72,11 +71,13 @@ const request = async (method: string, url: string, body: unknown) => {
   return (await response.json()) as unknown;
 };
 
+// 5.0 dropped utils/base64, so the base64url key is decoded here.
 const urlBase64ToUint8Array = (base64String: string) => {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  return decodeBase64(
+  const raw = window.atob(
     (base64String + padding).replace(/-/g, '+').replace(/_/g, '/'),
   );
+  return Uint8Array.from(raw, (char) => char.charCodeAt(0));
 };
 
 const sameKey = (subscription: PushSubscription, serverKey: string) => {

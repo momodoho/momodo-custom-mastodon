@@ -1,5 +1,6 @@
 ---
 shared:
+  disable_announcement_reactions: <%= ENV.fetch('DISABLE_ANNOUNCEMENT_REACTIONS', nil) == 'true' %>
   experimental_features: <%= ENV.fetch('EXPERIMENTAL_FEATURES', nil) %>
   # momodo: closed community by default — federation is allowlist-only AND the
   # REST API requires login (disallow_unauthenticated_api_access is derived from

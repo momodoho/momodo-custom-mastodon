@@ -4,9 +4,18 @@ ko:
     about_mastodon_html: '미래의 소셜 네트워크: 광고 없음, 기업 감시 없음, 윤리적 설계, 탈중앙화! 여러분만의 데이터를 Mastodon으로 보호하고 누리세요!'
     contact_missing: 미설정
     contact_unavailable: 없음
+    default_thumbnail_description: 웃고 있는 만화 마스토돈 두 마리(코끼리처럼 생겼습니다)가 종이비행기를 주고받습니다. 주변에는 밝고 파란 하늘과 나무, 다른 마스토돈들이 있는 행성들이 떠 있습니다.
     hosted_on: "%{domain}에서 호스팅 되는 마스토돈"
     title: 정보
   accounts:
+    api_errors:
+      2fa_required: 2단계 인증을 설정해야 이 계정을 쓸 수 있습니다
+      account_deleted: 계정이 삭제되었습니다
+      account_suspended: 계정이 정지되었습니다
+      login_disabled: 계정이 지금 비활성화되어 있습니다
+      memorial: 추모 계정으로 바뀐 계정입니다
+      pending_approval: 계정이 관리자 승인을 기다리고 있습니다
+      pending_confirmation: 이메일 주소 인증이 끝나지 않은 계정입니다
     errors:
       cannot_be_added_to_collections: 이 계정은 컬렉션에 추가할 수 없습니다.
     followers:
@@ -25,10 +34,19 @@ ko:
     self_follow_error: 본인의 계정을 팔로우할 수는 없습니다
   admin:
     account_actions:
-      action: 조치 취하기
       already_silenced: 이 계정은 이미 제한되었습니다.
       already_suspended: 이 계정은 이미 정지되었습니다.
-      title: "%{acct} 계정에 중재 취하기"
+      notification_title: 사용자 알림과 메시지
+      text_box_title: 이 조치의 결과
+      title: "@%{acct} 계정에 모더레이션 조치"
+      types:
+        delete: 게시물 삭제
+        disable: 계정 동결
+        mark_as_sensitive: 게시물을 민감함으로 표시
+        none: 경고 보내기
+        sensitive: 계정을 민감함으로 표시
+        silence: 계정 제한
+        suspend: 계정 정지
     account_moderation_notes:
       create: 참고사항 남기기
       created_msg: 중재 참고사항을 만들었습니다!
@@ -60,6 +78,8 @@ ko:
       custom: 사용자 지정
       delete: 데이터 삭제
       deleted: 삭제됨
+      deletion_irreversible: 이 계정의 데이터는 되돌릴 수 없도록 삭제되었습니다.
+      deletion_reversible_hint_html: 이 계정은 삭제 대기중이며, %{date}에 완전히 삭제될 것입니다.
       demote: 강등
       destroyed_msg: "%{username}의 데이터는 곧 삭제되도록 대기열에 들어갔습니다"
       disable: 동결
@@ -67,6 +87,10 @@ ko:
       disable_sign_in_token_auth: 이메일 토큰 인증 비활성화
       disable_two_factor_authentication: 2단계 인증을 비활성화
       disabled: 동결됨
+      discoverable:
+        disabled: 작성자가 발견되도록 허용하지 않았습니다
+        enabled: 작성자가 발견되도록 허용했습니다
+        title: 발견 가능
       display_name: 표시되는 이름
       domain: 도메인
       edit: 수정
@@ -75,8 +99,15 @@ ko:
       enable: 동결 해제
       enable_sign_in_token: 보안 코드 확인 다시 켜기
       enable_sign_in_token_auth: 이메일 토큰 인증 활성화
+      enable_unconfirmed: 인증 메일 보내기 허용
       enabled: 활성
       enabled_msg: "%{username}의 동결을 성공적으로 해제 했습니다."
+      follow_recommendations:
+        allowed: 허용됨
+        suppress: 팔로우 추천 모두 숨기기
+        suppressed: 숨겨짐
+        title: 팔로우 추천
+        unsuppress: 팔로우 추천 모두 복원
       followers: 팔로워
       follows: 팔로우
       header: 헤더
@@ -121,6 +152,7 @@ ko:
       push_subscription_expires: PuSH 구독 기간 만료
       redownload: 프로필 업데이트
       redownloaded_msg: 성공적으로 %{username}의 프로필을 원본으로부터 업데이트 하였습니다
+      registration_app: 가입한 앱
       reject: 거부
       rejected_msg: 성공적으로 %{username}의 가입 신청서를 반려하였습니다
       remote_suspension_irreversible: 이 계정의 데이터는 되돌릴 수 없도록 삭제되었습니다.
@@ -160,6 +192,12 @@ ko:
       suspension_irreversible: 이 계정의 데이터는 복구할 수 없도록 삭제되었습니다. 계정을 정지 해제함으로서 계정을 다시 사용 가능하게 할 수 있지만 이전에 삭제한 어떤 데이터도 복구되지 않습니다.
       suspension_reversible_hint_html: 계정이 정지되었습니다, 그리고 %{date}에 데이터가 완전히 삭제될 것입니다. 그 때까지는 어떤 안 좋은 효과 없이 계정이 복구 될 수 있습니다. 만약 지금 당장 계정의 모든 데이터를 삭제하고 싶다면, 아래에서 행할 수 있습니다.
       title: 계정
+      trends:
+        allow: 허용
+        allowed: 허용됨
+        disallow: 미허용
+        disallowed: 허용되지 않음
+        title: 유행하는 게시물
       unblock_email: 이메일 차단 해제하기
       unblocked_email_msg: "%{username}의 이메일 주소를 성공적으로 차단 해제했습니다"
       unconfirmed_email: 확인되지 않은 이메일 주소
@@ -195,8 +233,10 @@ ko:
         create_user_role: 역할 생성
         create_username_block: 새 사용자명 규칙 만들기
         demote_user: 사용자 강등
+        destroy_account: 계정 정보 삭제
         destroy_announcement: 공지사항 삭제
         destroy_canonical_email_block: 이메일 차단 삭제
+        destroy_collection: 컬렉션 삭제
         destroy_custom_emoji: 커스텀 에모지 삭제
         destroy_domain_allow: 도메인 허용 삭제
         destroy_domain_block: 도메인 차단 삭제
@@ -211,11 +251,11 @@ ko:
         disable_2fa_user: 2단계 인증 비활성화
         disable_custom_emoji: 커스텀 에모지 비활성화
         disable_relay: 릴레이 비활성화
-        disable_sign_in_token_auth_user: 사용자의 이메일 토큰 인증 비활성화
+        disable_sign_in_token_user: 이메일 토큰 인증 끄기
         disable_user: 사용자 비활성화
         enable_custom_emoji: 커스텀 에모지 활성화
         enable_relay: 릴레이 활성화
-        enable_sign_in_token_auth_user: 사용자의 이메일 토큰 인증 활성화
+        enable_sign_in_token_user: 이메일 토큰 인증 켜기
         enable_user: 사용자 활성화
         memorialize_account: 고인의 계정으로 전환
         promote_user: 사용자 승급
@@ -223,6 +263,7 @@ ko:
         reject_appeal: 이의 제기 거절
         reject_user: 사용자 거부
         remove_avatar_user: 아바타 지우기
+        remove_header_user: 헤더 삭제
         reopen_report: 신고 다시 열기
         resend_user: 확인 메일 다시 보내기
         reset_password_user: 암호 재설정
@@ -236,6 +277,7 @@ ko:
         unsilence_account: 계정 제한 취소
         unsuspend_account: 계정 정지 취소
         update_announcement: 공지사항 업데이트
+        update_collection: 컬렉션 수정
         update_custom_emoji: 커스텀 에모지 업데이트
         update_domain_block: 도메인 차단 갱신
         update_ip_block: IP 규칙 수정
@@ -259,11 +301,13 @@ ko:
         create_domain_block_html: "%{name} 님이 도메인 %{target}를 차단했습니다"
         create_email_domain_block_html: "%{name} 님이 이메일 도메인 %{target}를 차단했습니다"
         create_ip_block_html: "%{name} 님이 IP 규칙 %{target}을 만들었습니다"
+        create_moderation_subscription_html: "%{name} 님이 모더레이션 구독 %{target}을 만들었습니다"
         create_relay_html: "%{name} 님이 릴레이 %{target}를 생성했습니다"
         create_unavailable_domain_html: "%{name} 님이 도메인 %{target}에 대한 전달을 중지했습니다"
         create_user_role_html: "%{name} 님이 %{target} 역할을 생성했습니다"
         create_username_block_html: "%{name} 님이 %{target}를 포함하는 사용자명에 대한 규칙을 생성했습니다"
         demote_user_html: "%{name} 님이 사용자 %{target} 님을 강등했습니다"
+        destroy_account_html: "%{name} 님이 %{target}의 계정 데이터를 삭제했습니다"
         destroy_announcement_html: "%{name} 님이 공지 %{target}을 삭제했습니다"
         destroy_canonical_email_block_html: "%{name} 님이 %{target} 해시를 가진 이메일을 차단 해제했습니다"
         destroy_collection_html: "%{name} 님이 %{target} 님의 컬렉션을 삭제했습니다"
@@ -273,6 +317,7 @@ ko:
         destroy_email_domain_block_html: "%{name} 님이 이메일 도메인 %{target}을 차단 해제하였습니다"
         destroy_instance_html: "%{name} 님이 도메인 %{target}를 제거했습니다"
         destroy_ip_block_html: "%{name} 님이 IP 규칙 %{target}을 삭제하였습니다"
+        destroy_moderation_subscription_html: "%{name} 님이 모더레이션 구독 %{target}을 삭제했습니다"
         destroy_relay_html: "%{name} 님이 릴레이 %{target}를 삭제했습니다"
         destroy_status_html: "%{name} 님이 %{target} 님의 게시물을 삭제했습니다"
         destroy_unavailable_domain_html: "%{name} 님이 도메인 %{target}에 대한 전달을 재개"
@@ -281,18 +326,23 @@ ko:
         disable_2fa_user_html: "%{name} 님이 사용자 %{target} 님의 2단계 인증을 비활성화 했습니다"
         disable_custom_emoji_html: "%{name} 님이 에모지 %{target}를 비활성화했습니다"
         disable_relay_html: "%{name} 님이 릴레이 %{target}를 비활성화했습니다"
-        disable_sign_in_token_auth_user_html: "%{name} 님이 %{target} 님의 이메일 토큰 인증을 비활성화했습니다"
+        disable_sign_in_token_user_html: "%{name} 님이 %{target}의 이메일 토큰 인증을 껐습니다"
         disable_user_html: "%{name} 님이 사용자 %{target}의 로그인을 비활성화했습니다"
         enable_custom_emoji_html: "%{name} 님이 에모지 %{target}를 활성화했습니다"
         enable_relay_html: "%{name} 님이 릴레이 %{target}를 활성화했습니다"
-        enable_sign_in_token_auth_user_html: "%{name} 님이 %{target} 님의 이메일 토큰 인증을 활성화했습니다"
+        enable_sign_in_token_user_html: "%{name} 님이 %{target}의 이메일 토큰 인증을 켰습니다"
         enable_user_html: "%{name} 님이 사용자 %{target}의 로그인을 활성화했습니다"
+        listable_tag_html: 추천될 수 있음
         memorialize_account_html: "%{name} 님이 %{target}의 계정을 고인의 계정 페이지로 전환했습니다"
+        not_listable_tag_html: 추천될 수 없음
+        not_trendable_tag_html: 유행 목록에 나타나지 않음
+        not_usable_tag_html: 사용 불가
         promote_user_html: "%{name} 님이 사용자 %{target}를 승급시켰습니다"
         publish_terms_of_service_html: "%{name} 님이 이용 약관을 업데이트했습니다"
         reject_appeal_html: "%{name} 님이 %{target}의 중재 결정에 대한 이의 제기를 거절했습니다"
         reject_user_html: "%{name} 님이 %{target} 님의 가입을 거부했습니다"
         remove_avatar_user_html: "%{name} 님이 %{target} 님의 아바타를 지웠습니다"
+        remove_header_user_html: "%{name} 님이 %{target}의 헤더를 삭제했습니다"
         reopen_report_html: "%{name} 님이 신고 %{target}을 다시 열었습니다"
         resend_user_html: "%{name} 님이 %{target} 님에 대한 확인 메일을 다시 보냈습니다"
         reset_password_user_html: "%{name} 님이 사용자 %{target}의 암호를 초기화했습니다"
@@ -300,6 +350,7 @@ ko:
         sensitive_account_html: "%{name} 님이 %{target}의 미디어를 민감함으로 표시했습니다"
         silence_account_html: "%{name} 님이 %{target}의 계정을 제한시켰습니다"
         suspend_account_html: "%{name} 님이 %{target}의 계정을 정지시켰습니다"
+        trendable_tag_html: 유행 목록에 나타날 수 있음
         unassigned_report_html: "%{name} 님이 신고 %{target}을 할당 해제했습니다"
         unblock_email_account_html: "%{name} 님이 %{target}의 이메일 주소를 차단 해제했습니다"
         unsensitive_account_html: "%{name} 님이 %{target}의 미디어를 민감하지 않음으로 표시했습니다"
@@ -312,12 +363,22 @@ ko:
         update_ip_block_html: "%{name} 님이 IP 규칙 %{target}을 수정했습니다"
         update_report_html: "%{name} 님이 신고 %{target}를 업데이트 했습니다"
         update_status_html: "%{name} 님이 %{target}의 게시물을 업데이트했습니다"
+        update_tag_html: "%{name} 님이 %{target} 설정을 다음으로 바꿨습니다: "
         update_user_role_html: "%{name} 님이 %{target} 역할을 수정했습니다"
         update_username_block_html: "%{name} 님이 %{target}를 포함하는 사용자명에 대한 규칙을 수정했습니다"
+        usable_tag_html: 사용할 수 없음;
+      automated_actions:
+        create_domain_allow_html: "%{target} 도메인과의 연합을 자동으로 허용했습니다"
+        create_domain_block_html: "%{target} 도메인을 자동으로 차단했습니다"
+        destroy_domain_allow_html: "%{target} 도메인과의 연합 허용을 자동으로 해제했습니다"
+        destroy_domain_block_html: "%{target} 도메인 차단을 자동으로 해제했습니다"
+        update_domain_block_html: "%{target} 도메인 차단을 자동으로 수정했습니다"
       deleted_account: 계정을 삭제했습니다
+      deleted_suggestion: 삭제된 모더레이션 구독
       empty: 로그를 찾을 수 없습니다
       filter_by_action: 동작 별 필터
       filter_by_user: 사용자 기준으로 필터
+      suggested_by_html: "%{subscription}이 제안한 조치입니다"
       title: 감사 로그
       unavailable_instance: "(도메인네임 사용불가)"
     announcements:
@@ -403,6 +464,8 @@ ko:
         other: "<strong>%{count}</strong>개의 대기 중인 이의 제기"
       pending_reports_html:
         other: "<strong>%{count}</strong>건의 대기 중인 신고"
+      pending_server_checks_html:
+        other: 서버에 확인할 문제가 <strong>%{count}</strong>개 있습니다. 자세한 내용은 <a href="%{url}">서버 상태 페이지</a>에서 볼 수 있습니다.
       pending_tags_html:
         other: "<strong>%{count}</strong>개의 대기 중인 해시태그"
       pending_users_html:
@@ -428,6 +491,11 @@ ko:
       undo: 허용 목록에서 제외
     domain_blocks:
       add_new: 도메인 차단 추가하기
+      confirm_downgrade:
+        cancel: 취소
+        confirm: 낮추기
+        preamble_html: "<strong>%{domain}</strong>과 하위 도메인에 걸린 기존 차단 단계를 낮추려고 합니다."
+        title: "%{domain} 도메인 차단 단계 낮추기 확인"
       confirm_suspension:
         cancel: 취소
         confirm: 정지
@@ -499,14 +567,20 @@ ko:
           hint: 구독자를 가진 계정이 없습니다.
           no_lists_yet: 리스트가 없습니다
         last_email: 최근 이메일
+        lead: 해당 기능을 활성화하고 구독자를 보유한 계정은 아래에 표시됩니다.
         show:
+          confirm_disable_feature: "%{name}의 이메일 소식지를 끌까요? 이 계정의 이메일 소식은 더 이상 발송되지 않습니다. 사용자는 계정 설정에서 이 기능을 다시 켤 수 있습니다. 이 기능을 아예 못 쓰게 하려면 역할에서 계정 권한을 바꾸세요."
+          confirm_remove_subscriber: "%{email}은 더 이상 %{name}의 이메일을 받지 않습니다. 되돌릴 수 없습니다."
+          consent: 구독자는 게시물을 이메일로 받는 것에만 동의했습니다. 이 목록을 다른 용도로 쓰지 마세요.
           date: 가입 날짜
           disable_feature: 기능 비활성화
+          disabled: 기능이 꺼져서 이 목록으로는 더 이상 이메일이 발송되지 않습니다.
           email: 이메일 주소
           empty:
             hint: 이 계정은 아직 아무도 구독하지 않았습니다.
             no_subscribers_yet: 구독자가 없습니다
           enable_feature: 기능 활성화
+          no_access_html: 이 계정에는 이제 이 기능을 켤 권한이 없습니다. <a href="%{roles_path}">역할</a>에서 바꿀 수 있습니다.
           title: "%{name}의 이메일 뉴스레터"
           view_account: 계정 보기
         status: 상태
@@ -536,6 +610,7 @@ ko:
           hint: 메일링 리스트에 있는 이메일을 영구적으로 삭제합니다
           title: 데이터 모두 삭제
         title: 위험한 영역
+      disabled_msg: 이메일 구독을 껐습니다.
       index:
         disabled:
           cannot_be_enabled: 이 서버의 기술제공자가 이 기능을 활성화하지 않았습니다.
@@ -543,12 +618,14 @@ ko:
           get_started: 시작하기
         lead: 방문자가 이 서버의 전용 계정을 통해 이메일로 게시물을 받을 수 있도록 허용합니다.
         title: 이메일 뉴스레터
+      purged_msg: 이메일 구독 데이터를 모두 지우고 있습니다.
       roles:
         accounts: 계정
         edit_role: 역할 편집
         empty:
           hint: 이 기능을 사용할 수 있는 권한을 가진 사람이 없습니다.
           no_roles_added: 역할 추가되지 않음
+        lead: 아래 역할을 가진 계정은 자기 프로필에서 이 기능을 켤 수 있습니다.
         manage_roles: 역할 관리
         role_name: 역할 이름
         title: 역할
@@ -558,6 +635,9 @@ ko:
           important_information: 중요한 정보
           list:
             1_permission_explanation: 이 기능이 활성화 되면 관련 권한을 가진 계정은 프로필에 이메일 컬렉션을 추가할 수 있게 됩니다.
+            2_feature_explanation: 방문자가 계정 프로필 페이지에서 가입하고 구독을 인증하면, 그 계정이 새 공개 게시물을 올릴 때마다 이메일로 소식을 받습니다.
+            3_privacy_policy_warning: 서버 관리자는 모인 개인정보(이메일 주소)를 볼 수 있습니다. 그래서 이 기능을 쓰기 전에 서버의 개인정보 처리방침과 이용약관을 고쳐야 합니다.
+            4_cost_warning: 호스팅 환경에 따라 이메일 발송에 요금이 들 수 있습니다. 이 기능은 서버가 보내는 이메일 양을 크게 늘릴 수 있으니 켜기 전에 호스팅 업체와 상의하세요.
     export_domain_allows:
       new:
         title: 도메인 허용 목록 불러오기
@@ -574,6 +654,11 @@ ko:
         title: 도메인 차단 불러오기
       no_file: 선택된 파일이 없습니다
     fasp:
+      capabilities:
+        activation_msg: 기능을 켰습니다.
+        deactivation_msg: 기능을 껐습니다.
+        disable: 끄기
+        enable: 켜기
       debug:
         callbacks:
           created_at: 생성일
@@ -585,6 +670,7 @@ ko:
         active: 활성
         base_url: Base URL
         callback: 콜백
+        capabilities: 기능
         delete: 삭제
         edit: 제공자 편집
         finish_registration: 등록 완료
@@ -597,8 +683,6 @@ ko:
           description: FASP로부터 등록을 받았습니다. 본인이 시작하지 않았다면 거부하세요. 본인이 시작했다면 등록을 확인하기 전에 이름과 키 핑거프린트를 주의 깊게 비교하세요.
           reject: 거부
           title: FASP 가입 확인
-        save: 저장
-        select_capabilities: 권한 선택
         sign_in: 로그인
         status: 상태
         title: 연합우주 보조 서비스 제공자
@@ -612,6 +696,8 @@ ko:
       title: 팔로우 추천
       unsuppress: 팔로우 추천 복원
     instances:
+      advisories:
+        title: 모더레이션 구독의 권고
       audit_log:
         title: 최근 감사 기록
         view_all: 감사 기록 전체 보기
@@ -633,6 +719,7 @@ ko:
         comment: 내부 참고사항
         description_html: 이 도메인과 하위 도메인의 모든 계정에 적용될 콘텐츠 정책을 정의할 수 있습니다.
         limited_federation_mode_description_html: 이 도메인의 연합을 허용할지 선택할 수 있습니다.
+        moderation_subscription: 모더레이션 구독
         policies:
           reject_media: 미디어 거부
           reject_reports: 신고 거부
@@ -706,22 +793,113 @@ ko:
         '31556952': 1 년
         '86400': 1 일
         '94670856': 3 년
+      format_error: 전체 IP 주소나 CIDR 블록으로 입력하세요.
       new:
         title: 새 IP 규칙 만들기
       no_ip_block_selected: 아무 것도 선택 되지 않아 어떤 IP 규칙도 변경 되지 않았습니다
+      reset: 초기화
+      search: 검색
       title: IP 규칙들
+    moderation_subscriptions:
+      add_new: 구독 추가
+      advisory_action: '조치: %{action}'
+      advisory_actions:
+        accept: 허용
+        limit: 제한
+        reject: 정지
+      apply_automatically: 권고 자동 적용
+      apply_conditions:
+        always: 항상
+        never: 안 함
+        safely: 관계가 끊기지 않을 때만
+      apply_conditions_hint:
+        always: 권장 조치를 항상 자동으로 적용합니다. 완전히 믿을 수 있는 목록에만 쓰세요.
+        never: 권장 조치를 자동으로 적용하지 않고 항상 제안만 만듭니다.
+        safely: 이 서버 사용자의 기존 팔로우 관계가 끊기지 않는 경우에만 권장 조치를 적용합니다. 끊기는 경우에는 제안을 만듭니다.
+      delete: 삭제
+      destroyed_msg: 모더레이션 구독을 삭제했습니다
+      empty: 아직 구독한 모더레이션 목록이 없습니다.
+      last_synced_at: 마지막 동기화
+      list_action: 구독 종류
+      list_actions:
+        accept: 허용 목록
+        default: 혼합(허용과 차단)
+        reject: 차단 목록
+      list_actions_hint:
+        accept: 조치가 지정되지 않은 항목은 허용으로 처리합니다. 차단은 무시합니다.
+        default: 조치가 지정되지 않은 항목은 차단으로 처리합니다. 차단과 허용은 각각 그대로 처리합니다.
+        reject: 조치가 지정되지 않은 항목은 차단으로 처리합니다. 허용은 무시합니다.
+      list_actions_short:
+        accept: 허용 목록
+        default: 혼합
+        reject: 차단 목록
+      name: 이름
+      new:
+        create: 구독
+        title: 새 모더레이션 구독
+      override_unattributed: 수동 차단 덮어쓰기
+      override_unattributed_hint: 권고를 자동으로 적용할 때 이 구독이 기존 수동 차단의 단계를 올리거나 넘겨받을 수 있게 합니다.
+      policies:
+        apply_advisories: 권고를 자동으로 적용합니다
+        apply_advisories_safely: 관계를 끊지 않는 권고만 자동으로 적용합니다
+        apply_retractions: 철회를 자동으로 적용합니다
+      priority: 우선순위
+      priority_hint: 모더레이션 구독은 우선순위 순서로 평가합니다. 숫자가 작은 구독이 숫자가 큰 구독보다 우선합니다.
+      retract_automatically: 권고 자동 철회
+      retract_automatically_hint: 구독에서 항목이 빠졌을 때 그에 따른 정책 변경을 철회하거나 단계를 낮출지 정합니다. 자동 철회를 켜면, 우선순위가 낮은 목록에 같은 권고가 있을 경우 그 권고를 따릅니다. 자동 철회를 끄면 제안을 만듭니다.
+      show:
+        delete_confirm: 이 모더레이션 구독을 삭제할까요?
+        edit: 구독 수정
+        empty: 이 구독에는 아직 권고가 없습니다.
+        title: '모더레이션 구독: %{name}'
+      tabs:
+        logs: 기록
+        subscriptions: 구독
+        suggestions: 제안
+      title: 모더레이션 구독
+      type: 형식
+      types:
+        csv_list: CSV 목록
+      url: URL
+    moderation_subscriptions_logs:
+      title: 모더레이션 구독 기록
+    moderation_suggestions:
+      actions:
+        accept: 허용
+        limit: 제한
+        reject: 정지
+        retract: 현재 정책 철회
+      applied_msg: "%{target_key}에 대한 제안을 적용했습니다"
+      apply_accept: 허용
+      apply_limit: 제한
+      apply_reject: 정지
+      apply_retract: 철회
+      current_states:
+        accept: 현재 허용됨
+        limit: 현재 제한됨
+        reject: 현재 정지됨
+      description: 모더레이션 구독에서 온 제안을 우선순위 순서로 보여 줍니다.
+      destroyed_msg: "%{target_key}에 대한 제안을 넘겼습니다"
+      dismiss: 제안 넘기기
+      empty: 지금은 모더레이션 제안이 없습니다.
+      retracted_msg: "%{target_key}에 대한 정책을 철회했습니다"
+      suggested_from_html: "%{link}의 제안"
+      title: 모더레이션 제안
+      unable_to_apply_msg: "%{target_key}에 대한 제안을 적용하지 못했습니다"
     relationships:
       title: "%{acct}의 관계"
     relays:
       add_new: 릴레이 추가
+      bidirectional: 양방향
+      broadcast: 보내기만
       delete: 삭제
       description_html: "<strong>연합 릴레이</strong>는 서버들 사이에서 많은 양의 공개 게시물을 구독하고 중개하는 서버입니다. <strong>이것은 중소 규모의 서버에서 연합우주를 발견하는 데에 도움을 줄 수 있습니다</strong>, 이제 로컬 사용자들이 다른 서버의 사용자들을 수동으로 팔로우 하지 않아도 됩니다."
       disable: 비활성화
       disabled: 비활성화 됨
       enable: 활성화
-      enable_hint: 활성화 되면, 이 릴레이의 모든 공개 게시물을 구독하고 이 서버의 공개 게시물을 전송하게 됩니다.
       enabled: 활성화 됨
-      inbox_url: 릴레이 URL
+      opt_in: 사용자 선택
+      opt_out: 기본 참여
       pending: 릴레이의 승인 대기 중
       save_and_enable: 저장하고 활성화
       setup: 릴레이 연결 설정
@@ -739,12 +917,14 @@ ko:
       action_taken_by: 신고 처리자
       actions:
         delete_description_html: 신고된 게시물 또는 컬렉션은 삭제될 것이며 이 처벌기록은 같은 계정의 향후 규정 위반에 대해 참고사항으로 쓰일 수 있도록 저장됩니다.
+        disable_description_html: 사용자가 계정을 쓰지 못하게 하지만 콘텐츠는 지우거나 숨기지 않습니다. 되돌릴 수 있습니다. 이 계정에 대한 신고는 모두 닫힙니다.
+        force_sensitive_descption_html: 이 사용자의 모든 미디어 첨부를 민감함으로 표시합니다. 되돌릴 수 있습니다. 이 계정에 대한 신고는 모두 닫힙니다.
         mark_as_sensitive_description_html: 신고된 게시물의 미디어는 민감함으로 표시될 것이며 이 처벌기록은 같은 계정의 향후 규정 위반에 대해 참고사항으로 쓰일 수 있도록 저장됩니다.
-        other_description_html: 계정 동작을 제어하고 신고된 계정과의 의사소통을 사용자 지정하기 위한 추가 옵션을 봅니다.
         resolve_description_html: 신고된 계정에 대해 아무런 동작도 취하지 않으며, 처벌기록이 남지 않으며, 신고는 처리됨으로 변경됩니다.
-        silence_description_html: 이 계정을 이미 팔로우 하고 있는 사람이나 수동으로 찾아보는 사람에게만 프로필이 보여지고, 도달 범위를 엄격하게 제한합니다. 언제든지 되돌릴 수 있습니다. 이 계정에 대한 모든 신고를 닫습니다.
-        suspend_description_html: 이 계정과 이 계정의 콘텐츠들은 접근 불가능해지고 삭제될 것이며, 상호작용은 불가능해집니다. 30일 이내에 되돌릴 수 있습니다. 이 계정에 대한 모든 신고를 닫습니다.
-      actions_description_html: 이 신고를 해결하기 위해 취해야 할 조치를 지정해주세요. 신고된 계정에 대해 처벌 조치를 취하면, <strong>스팸</strong> 카테고리가 선택된 경우를 제외하고 해당 계정으로 이메일 알림이 전송됩니다.
+        silence_description_html: 이미 팔로우하고 있거나 직접 찾아본 사람에게만 계정이 보여서 도달 범위가 크게 줄어듭니다. 언제든 되돌릴 수 있습니다. 이 계정에 대한 신고는 모두 닫힙니다.
+        suspend_description_html: 계정과 모든 콘텐츠에 접근할 수 없게 되고 결국 삭제되며, 이 계정과 상호작용할 수 없습니다. 30일 안에는 되돌릴 수 있습니다. 이 계정에 대한 신고는 모두 닫힙니다.
+        warn_description_html: 다른 조치 없이 사용자에게 경고만 보낼 때 씁니다.
+      actions_description_html: 이 신고를 처리할 조치를 정하세요. 신고된 계정에 처벌 조치를 하면, <strong>스팸</strong> 분류를 고른 경우를 빼고 그 계정에 보낼 이메일 알림에 무엇을 넣을지 고를 수 있습니다.
       actions_description_remote_html: 이 신고를 해결하기 위해 실행할 행동을 결정하세요. 이 결정은 이 원격 계정과 그 콘텐츠를 다루는 방식에 대해 <strong>이 서버</strong>에서만 영향을 끼칩니다
       actions_no_posts: 이 신고는 삭제할 관련 게시물이 없습니다
       add_to_report: 신고에 더 추가하기
@@ -797,14 +977,22 @@ ko:
       statuses: 게시물 (%{count})
       statuses_description_html: 문제가 되는 콘텐츠는 신고된 계정에게 인용되어 전달됩니다
       summary:
+        account_action_preamble_html:
+          other: <a href="%{report_path}">#%{report}</a> 신고에서 게시물 %{count}개를 골랐습니다
         action_preambles:
           delete_html: "<strong>@%{acct}</strong>의 게시물 중 일부를 <strong>지우려고</strong> 합니다. 이것은 아래의 행동이 수반됩니다:"
+          disable_html: "<strong>@%{acct}</strong> 계정을 <strong>동결</strong>하려고 합니다. 다음과 같이 됩니다:"
           mark_as_sensitive_html: "<strong>@%{acct}</strong>의 게시물 중 일부를 <strong>민감함으로 표시</strong> 합니다. 이것은 아래의 행동이 수반됩니다:"
+          none_html: "<strong>@%{acct}</strong>에게 <strong>경고</strong>를 보내려고 합니다. 다음과 같이 됩니다:"
+          sensitive_html: "<strong>@%{acct}</strong> 계정을 <strong>민감함</strong>으로 <strong>표시</strong>하려고 합니다. 다음과 같이 됩니다:"
           silence_html: "<strong>@%{acct}</strong>의 계정을 <strong>제한</strong>하려고 합니다. 이것은 아래의 행동이 수반됩니다:"
           suspend_html: "<strong>@%{acct}</strong>의 계정을 <strong>정지</strong>하려고 합니다. 이것은 아래의 행동이 수반됩니다:"
         actions:
           delete_html: 문제가 되는 게시물을 지웁니다
+          disable_html: 사용자가 계정을 쓰지 못하게 하지만 콘텐츠는 지우거나 숨기지 않습니다
           mark_as_sensitive_html: 문제가 되는 게시물의 미디어를 민감함으로 표시합니다
+          none_html: 다른 조치 없이 사용자에게 경고를 보냅니다
+          sensitive_html: 이 사용자의 모든 미디어 첨부를 민감함으로 표시합니다
           silence_html: 이미 팔로우하고 있는 사람에게만 프로필을 보이게 하고 나머지 사람들에게는 수동으로 확인을 해야만 볼 수 있게 하여 <strong>@%{acct}</strong>의 도달 범위를 엄격하게 제한합니다.
           suspend_html: "<strong>@%{acct}</strong>의 계정을 정지합니다. 프로필과 콘텐츠가 사용 불가능하게 됩니다."
         close_report: '신고 #%{id}를 해결됨으로 표시합니다'
@@ -845,6 +1033,7 @@ ko:
         delete_user_data: 사용자 데이터 삭제
         delete_user_data_description: 사용자가 다른 사용자의 데이터를 지체 없이 삭제할 수 있도록 허용
         invite_bypass_approval: 심사 없이 사용자 초대
+        invite_bypass_approval_description: 이 사용자가 초대한 사람들이 가입 심사를 자동으로 통과하도록 허용
         invite_users: 사용자 초대
         invite_users_description: 사용자가 다른 사람들을 서버에 초대할 수 있도록 허용
         manage_announcements: 공지 관리
@@ -918,6 +1107,119 @@ ko:
       translation: 번역
       translations: 번역
       translations_explanation: 규칙에 대한 번역을 추가할 수 있습니다. 번역된 버전이 없다면 원문이 보여질 것입니다. 항상 원문과 번역본의 내용이 일치하는지 확인하세요.
+    server_checks:
+      categories:
+        completed:
+          title: 완료
+        critical:
+          title: 심각
+        error:
+          title: 오류
+        ignored:
+          title: 무시함
+        suggestion:
+          title: 제안
+        unprocessed:
+          title: 확인 전
+        warning:
+          title: 경고
+      checks:
+        database_schema:
+          error:
+            title: 데이터베이스 스키마를 확인하다가 오류가 났습니다
+          ok:
+            title: 남은 데이터베이스 마이그레이션이 없습니다
+          pending:
+            lead_html: 앱이 제대로 동작하려면 마이그레이션을 실행해야 합니다
+            title: 실행하지 않은 데이터베이스 마이그레이션이 있습니다
+          running:
+            title: 서버가 데이터베이스 스키마를 확인하고 있습니다
+          unprocessed:
+            title: 서버가 아직 데이터베이스 스키마를 확인하지 않았습니다
+        elastic_search:
+          error:
+            title: Elasticsearch 설정을 확인하다가 오류가 났습니다
+          ok:
+            title: Elasticsearch 설정에 문제가 없습니다
+          pending:
+            lead:
+              analysis_index_mismatch_html: Elasticsearch 인덱스 분석기 설정이 오래되었습니다. <code>tootctl search deploy --only-mapping --only=%{mismatched_specifications_indexes_str}</code>를 실행하세요
+              cluster_health_red_html: Elasticsearch 클러스터 상태가 나쁩니다(빨강). 검색 기능을 쓸 수 없습니다
+              cluster_health_yellow_html: Elasticsearch 클러스터 상태가 좋지 않습니다(노랑). 원인을 살펴보는 게 좋습니다
+              index_mismatch_html: Elasticsearch 인덱스 매핑이 오래되었습니다. <code>tootctl search deploy --only=%{mismatched_indexes_str}</code>를 실행하세요
+              preset_html: Elasticsearch 클러스터에 노드가 여러 개 있지만 마스토돈이 그 노드들을 쓰도록 설정되어 있지 않습니다
+              preset_single_node_html: Elasticsearch 클러스터에 노드가 하나뿐이므로 <code>ES_PRESET</code>을 <code>single_node_cluster</code>로 설정해야 합니다
+              reset_chewy_html: 설정이 바뀌어서 Elasticsearch 시스템 인덱스가 오래되었습니다. <code>tootctl search deploy --reset-chewy</code>를 실행해 갱신하세요
+              running_check_html: Elasticsearch에 연결하지 못했습니다. 실행 중인지 확인하거나 전문 검색을 끄세요
+              version_check_html: Elasticsearch %{required_version}이 필요한데 %{running_version}이 실행 중입니다
+            title: Elasticsearch에 문제가 있습니다
+          running:
+            title: 서버가 Elasticsearch 설정을 확인하고 있습니다
+          unprocessed:
+            title: 서버가 아직 Elasticsearch 설정을 확인하지 않았습니다
+        media_privacy:
+          error:
+            title: 서버의 미디어 공개 설정을 확인하다가 오류가 났습니다
+          ok:
+            title: 서버의 미디어 공개 설정이 안전합니다
+          pending:
+            lead:
+              upload_check_privacy_error_html: 웹 서버 설정이 잘못되었습니다
+              upload_check_privacy_error_object_storage_html: 오브젝트 스토리지 설정이 잘못되었습니다
+            title: 사용자 개인정보가 위험합니다
+          running:
+            title: 서버가 미디어 공개 설정을 확인하고 있습니다
+          unprocessed:
+            title: 서버가 아직 미디어 공개 설정을 확인하지 않았습니다
+        rules:
+          error:
+            title: 서버 규칙을 확인하다가 오류가 났습니다
+          ok:
+            title: 서버 규칙이 설정되어 있습니다
+          pending:
+            lead_html: 공개된 서버 규칙이 없습니다. 규칙이 분명하면 모더레이션이 쉬워지고 사용자도 무엇을 지켜야 하는지 알 수 있습니다
+            title: 서버 규칙을 정하세요
+          running:
+            title: 서버가 규칙을 확인하고 있습니다
+          unprocessed:
+            title: 서버가 아직 규칙이 있는지 확인하지 않았습니다
+        sidekiq_process:
+          error:
+            title: Sidekiq 설정을 확인하다가 오류가 났습니다
+          ok:
+            title: Sidekiq 설정에 문제가 없습니다
+          pending:
+            lead_html: "%{missing_queues_str} 큐를 처리하는 Sidekiq 프로세스가 없습니다"
+            title: Sidekiq 설정을 확인하세요
+          running:
+            title: 서버가 Sidekiq 설정을 확인하고 있습니다
+          unprocessed:
+            title: 서버가 아직 Sidekiq 설정을 확인하지 않았습니다
+        software_version:
+          error:
+            title: 소프트웨어 업데이트를 확인하다가 오류가 났습니다
+          ok:
+            title: 마스토돈이 최신 버전입니다
+          pending:
+            lead:
+              patch_html: 버그를 고친 마스토돈 업데이트가 있습니다
+              regular_html: 마스토돈 새 버전이 나왔습니다
+              urgent_html: 중요한 마스토돈 업데이트가 있습니다. 되도록 빨리 업데이트하세요
+            title: 마스토돈을 업데이트하세요
+          running:
+            title: 서버가 소프트웨어 업데이트를 확인하고 있습니다
+          unprocessed:
+            title: 서버가 아직 소프트웨어 업데이트를 확인하지 않았습니다
+      ignore:
+        label: 무시
+      lead: 서버를 안전하고 쾌적하게 운영하기 위한 권장 사항입니다.
+      recommendations:
+        title: 권장 사항
+      restore:
+        label: 되돌리기
+      setup:
+        label: 설정하기
+      title: 서버 상태
     settings:
       about:
         manage_rules: 서버 규칙 관리
@@ -963,16 +1265,17 @@ ko:
         danger_zone: 위험한 영역
         preamble: 마스토돈에 저장된 사용자 콘텐츠를 어떻게 다룰지 제어합니다.
         title: 콘텐츠 보존기한
+      crawlers:
+        preamble: 검색 엔진 크롤러처럼 규칙을 지키는 봇이 이 서버에 어떻게 접근할지 정합니다. 악성 봇은 이 설정을 무시할 수 있으므로 네트워크 단계에서 막아야 합니다.
+        title: 크롤러 관리
       default_noindex:
         desc_html: 이 설정을 개인적으로 바꾸지 않은 모든 사용자들에게 적용 됩니다
         title: 사용자들이 기본적으로 검색엔진에 인덱싱되지 않도록 합니다
       discovery:
         follow_recommendations: 팔로우 추천
         preamble: 흥미로운 콘텐츠를 노출하는 것은 마스토돈을 알지 못할 수도 있는 신규 사용자를 유입시키는 데 중요합니다. 이 서버에서 작동하는 다양한 발견하기 기능을 제어합니다.
-        privacy: 개인정보
         profile_directory: 프로필 책자
         public_timelines: 공개 타임라인
-        publish_statistics: 통계 발행
         title: 발견하기
         trends: 유행
         wrapstodon: 랩스토돈
@@ -980,6 +1283,18 @@ ko:
         all: 모두에게
         disabled: 아무에게도 안 함
         users: 로그인 한 사용자에게
+      external:
+        directory: 서버 목록
+        opt_in_server_directory:
+          description: https://joinmastodon.org/servers 같은 서버 목록에 이 서버가 올라갈 수 있게 합니다.
+          title: 서버 목록에 등록
+        opt_in_server_recommendation:
+          description: 공식 마스토돈 앱 같은 프로그램에서 가입할 때 이 서버를 추천할 수 있게 합니다.
+          title: 서버 추천에 등록
+        preamble: 서버 정보를 다른 서비스에 얼마나 공유할지, 서버가 얼마나 잘 발견되게 할지 정합니다.
+        privacy: 개인정보
+        publish_statistics: 통계 공개
+        title: 외부 노출
       feed_access:
         modes:
           authenticated: 로그인한 사용자들만
@@ -1008,7 +1323,15 @@ ko:
         warning_hint: 당신의 중재 팀이 스팸이나 악의적인 가입을 시기적절하게 처리할 수 있다고 자신할 수 없다면 "가입이 승인을 요구하도록" 설정하는 것을 추천합니다.
       security:
         authorized_fetch: 연합된 서버들에게서 인증 필수
-        authorized_fetch_hint: 연합된 서버들에게서 인증을 요구하는 것은 사용자 레벨과 서버 레벨의 차단을 좀 더 확실하게 해줍니다. 한편으로는 성능적인 페널티, 답글의 전달 범위 감소, 몇몇 연합된 서비스들과의 호환성 문제가 있을 가능성이 있습니다. 추가적으로 이 기능은 전용 액터가 공개된 게시물이나 계정을 페치하는 것은 막지 않습니다.
+        authorized_fetch_hint: 다른 서버가 이 서버의 콘텐츠를 가져갈 때 언제 인증을 요구할지 정합니다.
+        authorized_fetch_hints:
+          actors: 프로필에 인증을 요구하면 이 서버의 각 계정을 어느 서버가 알게 되었는지 기록할 수 있어서, 계정 삭제를 알릴 때 쓸데없는 요청을 크게 줄일 수 있습니다. 대신 이 기록 때문에, 그리고 리버스 프록시가 이 요청을 캐시할 수 없어서 프로필을 보여 줄 때 성능이 조금 떨어집니다. 일부 연합 서비스와 호환 문제가 생길 수도 있습니다.
+          all: 프로필에 인증을 요구할 때의 장단점에 더해, 다른 서버에 항상 인증을 요구하면 사용자 단위와 서버 단위 차단을 더 엄격하게 지킬 수 있지만 대부분의 요청을 캐시할 수 없습니다. 답글 전달도 꺼지므로 답글이 닿는 범위가 줄어듭니다.
+          none: 꼭 필요할 때만 인증을 요구하면 리버스 프록시가 더 많은 요청을 캐시할 수 있습니다. 이 옵션은 나중에 없어질 수 있습니다. 다른 옵션에 문제가 있을 때만 쓰세요.
+        authorized_fetch_modes:
+          actors: 프로필과 비공개 콘텐츠
+          all: 모든 요청
+          none: 비공개 콘텐츠만
         authorized_fetch_overridden_hint: 현재 이 값은 환경변수에 의해 설정되어 있기에 설정을 변경할 수 없습니다.
         federation_authentication: 연합 인증 필수
       title: 서버 설정
@@ -1020,13 +1343,17 @@ ko:
       critical_update: 긴급 — 빠른 업데이트 요망
       description: 최신 수정 사항과 기능을 활용하기 위해 Mastodon 설치를 최신 상태로 유지하기를 권장합니다. 더욱이, 때로는 보안 문제를 피하기 위해 Mastodon을 적절한 시점에 긴급 업데이트해야 하는 경우도 있습니다. 따라서 Mastodon은 30분마다 업데이트를 확인하며, 이메일 알림 환경설정에 따라 사용자에게 알려드립니다.
       documentation_link: 더 알아보기
+      nearing_eol: 지금 쓰는 버전 계열은 %{date}에 지원이 끝납니다. 업데이트를 고려하세요.
       release_notes: 릴리스 노트
+      supported_until: "%{date}에 지원 종료"
       title: 사용 가능한 업데이트
       type: 유형
       types:
         major: 메이저 릴리스
         minor: 마이너 릴리스
         patch: 패치 릴리스 — 버그픽스이며 변경을 적용하기 쉽습니다
+      unsupported_branch: 지금 쓰는 버전 계열은 지원이 끝났습니다. 되도록 빨리 업데이트하세요.
+      unsupported_since: "%{date}에 지원 종료됨"
       version: 버전
     statuses:
       account: 작성자
@@ -1081,50 +1408,6 @@ ko:
       appeal_approved: 이의 받아들여짐
       appeal_pending: 이의제기 대기중
       appeal_rejected: 이의 제기 거절됨
-    system_checks:
-      database_schema_check:
-        message_html: 대기 중인 데이터베이스 마이그레이션이 있습니다. 애플리케이션이 예상대로 동작할 수 있도록 마이그레이션을 실행해 주세요
-      elasticsearch_analysis_index_mismatch:
-        message_html: Elasticsearch 인덱스 아날라이저 설정이 업데이트되지 않았습니다. <code>tootctl search deploy --only-mapping --only=%{value}</code> 명령을 실행해주세요
-      elasticsearch_health_red:
-        message_html: Elasticsearch 클러스터가 비정상(red)상태입니다. 검색 기능이 동작하지 않습니다
-      elasticsearch_health_yellow:
-        message_html: Elasticsearch 클러스터가 비정상(yellow)상태입니다. 이유를 조사할 필요가 있습니다
-      elasticsearch_index_mismatch:
-        message_html: Elasticsearch 인덱스 매핑이 업데이트되지 않았습니다. <code>tootctl search deploy --only=%{value}</code> 명령을 실행해주세요
-      elasticsearch_preset:
-        action: 문서 참조
-        message_html: Elasticsearch 클러스터가 여러 대의 노드를 사용하지만 마스토돈이 그것을 사용하도록 설정되지 않았습니다.
-      elasticsearch_preset_single_node:
-        action: 문서 참조
-        message_html: Elasticsearch 클러스터가 한 대의 노드만 사용하고 있습니다. <code>ES_PRESET</code>이 <code>single_node_cluster</code>로 설정되어야 합니다.
-      elasticsearch_reset_chewy:
-        message_html: 설정 변경으로 인해 Elasticsearch 시스템 인덱스가 최신상태가 아닙니다. <code>tootctl search deploy --reset-chewy</code> 명령으로 업데이트 하세요.
-      elasticsearch_running_check:
-        message_html: Elasticsearch에 연결할 수 없습니다. 실행중인지 확인하거나, 전문검색을 비활성화하세요
-      elasticsearch_version_check:
-        message_html: '호환되지 않는 Elasticsearch 버전: %{value}'
-        version_comparison: Elasticsearch %{required_version}버전이 필요하지만 %{running_version}버전이 실행 중입니다.
-      rules_check:
-        action: 서버 규칙 관리
-        message_html: 아직 서버 규칙을 정하지 않았습니다.
-      sidekiq_process_check:
-        message_html: "%{value} 큐에 대한 사이드킥 프로세스가 발견되지 않았습니다. 사이드킥 설정을 검토해주세요"
-      software_version_check:
-        action: 사용 가능한 업데이트 보기
-        message_html: 마스토돈 업데이트가 있습니다.
-      software_version_critical_check:
-        action: 사용 가능한 업데이트 보기
-        message_html: 긴급 마스토돈 업데이트가 있으니, 가능한 서둘러 업데이트 해주세요.
-      software_version_patch_check:
-        action: 사용 가능한 업데이트 보기
-        message_html: 마스토돈 버그픽스 업데이트가 있습니다.
-      upload_check_privacy_error:
-        action: 더 많은 정보를 보려면 여기를 확인하세요.
-        message_html: "<strong>웹서버가 잘못 설정되어있습니다. 사용자의 개인정보가 위험한 상태입니다.</strong>"
-      upload_check_privacy_error_object_storage:
-        action: 더 많은 정보를 보려면 여기를 확인하세요
-        message_html: "<strong>오브젝트 스토리지가 잘못 설정되어 있습니다. 사용자의 개인정보가 위험한 상태입니다.</strong>"
     tags:
       moderation:
         not_trendable: 유행에 오를 수 없음
@@ -1197,7 +1480,8 @@ ko:
         shared_by_over_week:
           other: 지난 주 동안 %{count} 명의 사람들이 공유했습니다
         title: 유행하는 링크
-        usage_comparison: 오늘은 %{today}회 공유되었고, 어제는 %{yesterday}회 공유되었습니다
+        usage_comparison:
+          other: 오늘 %{count}번 공유되었습니다. 어제는 %{yesterday}번이었습니다
       not_allowed_to_trend: 트렌드에 오를 수 없음
       only_allowed: 허용된 것만
       pending_review: 심사 대기
@@ -1241,11 +1525,13 @@ ko:
         trendable: 유행 목록에 나타날 수 있음
         trending_rank: "#%{rank}위로 유행 중"
         usable: 사용 가능
-        usage_comparison: 오늘은 %{today}회 쓰였고, 어제는 %{yesterday}회 쓰임
+        usage_comparison:
+          other: 오늘 %{count}번 쓰였습니다. 어제는 %{yesterday}번이었습니다
         used_by_over_week:
           other: 지난 주 동안 %{count} 명의 사람들이 사용했습니다
       title: 추천과 유행
       trending: 유행 중
+    update_available: 업데이트 사용 가능
     username_blocks:
       add_new: 새로 추가
       block_registrations: 가입 차단
@@ -1268,9 +1554,19 @@ ko:
     warning_presets:
       add_new: 새로 추가
       delete: 삭제
-      edit_preset: 경고 프리셋 편집
-      empty: 아직 어떤 경고 틀도 정의되지 않았습니다.
-      title: 경고 프리셋
+      dropdown:
+        all_actions: 모든 조치
+        delete: 삭제
+        disable: 동결
+        mark_as_sensitive: 민감함으로 표시
+        none: 경고
+        sensitive: 민감함
+        silence: 제한
+        suspend: 정지
+      edit_preset: 답변 템플릿 수정
+      empty: 아직 만든 답변 템플릿이 없습니다.
+      navigation_title: 답변 템플릿
+      title: 모더레이션 답변 템플릿
     webhooks:
       add_new: 엔드포인트 추가
       delete: 삭제
@@ -1294,6 +1590,15 @@ ko:
     auto_close_registrations:
       body: 최근 모더레이터 활동 부족으로, %{instance}가 안좋은 일에 사용되는 것을 방지하기 위해 %{instance}의 가입이 수동 심사를 요구하도록 자동으로 변경되었습니다. 언제든지 가입을 다시 열 수 있습니다.
       subject: "%{instance}의 가입이 승인을 필요로 하도록 자동으로 변경되었습니다"
+    end_of_support_out_of_support_warning:
+      body: 서버에서 쓰고 있는 마스토돈 버전은 더 이상 지원되지 않습니다. 되도록 빨리 업데이트하세요.
+      subject: "%{instance}에서 쓰는 마스토돈 %{branch}의 지원이 끝났습니다"
+    end_of_support_three_months_warning:
+      body: 서버에서 쓰고 있는 마스토돈 버전은 3개월 뒤 지원이 끝납니다. 미리 새 버전 계열로 업데이트하는 게 좋습니다.
+      subject: "%{instance}에서 쓰는 마스토돈 %{branch}의 지원이 3개월 뒤 끝납니다"
+    end_of_support_two_weeks_warning:
+      body: 서버에서 쓰고 있는 마스토돈 버전은 2주 뒤 지원이 끝납니다. 미리 새 버전 계열로 업데이트하세요.
+      subject: "%{instance}에서 쓰는 마스토돈 %{branch}의 지원이 2주 뒤 끝납니다"
     new_appeal:
       actions:
         delete_statuses: 게시물을 삭제하는 것
@@ -1309,9 +1614,15 @@ ko:
     new_critical_software_updates:
       body: 마스토돈의 긴급 업데이트가 릴리스 되었으니, 가능한 서둘러 업데이트를 바랍니다!
       subject: "%{instance}에 대해 긴급 업데이트가 있습니다!"
+    new_moderation_suggestions:
+      body: 이 서버가 구독하는 모더레이션 목록에 새 제안이 올라왔습니다.
+      subject: "%{instance}에 새 모더레이션 제안이 있습니다"
     new_pending_account:
       body: 아래에 새 계정에 대한 상세정보가 있습니다. 이 가입을 승인하거나 거부할 수 있습니다.
       subject: "%{instance}의 새 계정(%{username})에 대한 심사가 대기중입니다"
+    new_pending_accounts:
+      body: "%{instance}에 새 계정이 만들어졌습니다. 이 서버는 관리자 승인 뒤에 인증 메일을 보내도록 설정되어 있어서, 이 계정들은 아직 이메일 주소를 인증하지 못했습니다. 새 계정 정보는 아래에 있습니다. 가입 신청을 승인하거나 거절할 수 있습니다."
+      subject: "%{instance}에 검토할 새 계정이 있습니다"
     new_report:
       body: "%{reporter} 님이 %{target}를 신고했습니다"
       body_remote: "%{domain}의 누군가가 %{target}을 신고했습니다"
@@ -1340,7 +1651,6 @@ ko:
     animations_and_accessibility: 애니메이션과 접근성
     boosting_preferences: 부스팅 설정
     boosting_preferences_info_html: "<strong>팁:</strong> 설정에 관계 없이 %{icon}을 <kbd>시프트</kbd>+<kbd>클릭</kbd>하여 곧바로 부스트할 수 있습니다."
-    discovery: 발견하기
     localization:
       body: 마스토돈은 자원봉사자들에 의해 번역되었습니다.
       guide_link: https://crowdin.com/project/mastodon
@@ -1420,11 +1730,16 @@ ko:
     security: 보안
     set_new_password: 새 암호 설정
     setup:
+      correct_email: 주소 고치기
       email_below_hint_html: 스팸 폴더를 체크해보거나, 새로 요청할 수 있습니다. 이메일을 잘못 입력한 경우 수정할 수 있습니다.
       email_settings_hint_html: "%{email}로 보낸 링크를 클릭해 마스토돈을 시작하세요. 기다리고 있겠습니다."
+      email_settings_hint_wait_html: 가입 신청을 검토하고 있습니다. 곧 %{email}로 메일이 갑니다. 메일이 오면 링크를 눌러 마스토돈을 시작하세요. 이 화면에서 기다리겠습니다.
       link_not_received: 링크를 못 받으셨나요?
       new_confirmation_instructions_sent: 확인 링크가 담긴 이메일이 몇 분 안에 도착할것입니다!
       title: 수신함 확인하기
+      title_wait: 받은편지함을 확인하세요
+      wrong_email: 이메일 주소가 틀렸나요?
+      wrong_email_below_hint_html: 걱정하지 마세요. 아래에서 이메일 주소를 고칠 수 있습니다.
     sign_in:
       preamble_html: "<strong>%{domain}</strong>의 계정 정보를 이용해 로그인 하세요. 만약 내 계정이 다른 서버에 존재한다면, 여기서는 로그인 할 수 없습니다."
       title: "%{domain}에 로그인"
@@ -1461,6 +1776,12 @@ ko:
     auto: 자동
     dark: 어두움
     light: 밝음
+  color_theme:
+    cyan: 청록
+    indigo: 남색
+    lime: 라임
+    orange: 주황
+    pink: 분홍
   contrast:
     auto: 자동
     high: 높음
@@ -1488,9 +1809,11 @@ ko:
   deletes:
     challenge_not_passed: 입력한 정보가 올바르지 않습니다
     confirm_password: 본인 확인을 위해 현재 사용 중인 암호를 입력해 주십시오
-    confirm_username: 절차를 진행하려면 당신의 사용자명을 입력하세요
+    confirm_username: 사용자 이름 확인
+    confirm_username_hint_html: 삭제할 계정이 맞는지 확인하려면 <code>%{username}</code>을 입력하세요
     proceed: 계정 삭제
     success_msg: 계정이 성공적으로 삭제되었습니다
+    title: "%{acct} 계정 삭제"
     warning:
       before: '진행하기 전, 주의사항을 꼼꼼히 읽어보세요:'
       caches: 다른 서버에 캐싱된 정보들은 남아있을 수 있습니다
@@ -1507,6 +1830,7 @@ ko:
       action_taken: 내려진 징계
       appeal: 이의제기
       appeal_approved: 이 중재기록은 소명이 받아들여졌으며 더이상 유효하지 않습니다
+      appeal_handled_by: 이의 제기 처리자
       appeal_rejected: 소명이 기각되었습니다
       appeal_submitted_at: 이의제기 제출일
       appealed_msg: 당신의 이의제기가 접수되었습니다. 만약 승인된다면, 알림을 받게 될 것입니다.
@@ -1534,16 +1858,24 @@ ko:
       your_appeal_rejected: 소명이 기각되었습니다
   edit_profile:
     other: 기타
+    privacy_redesign_body: 팔로우와 팔로워 목록을 보여 줄지는 이제 프로필에서 바로 정합니다.
     redesign_body: 프로필 편집은 이제 프로필 페이지에서 바로 접근할 수 있습니다.
     redesign_button: 이동
     redesign_title: 새로운 프로필 편집 경험이 기다립니다
   email_subscription_mailer:
     confirmation:
       action: 이메일 주소 확인
+      instructions_to_confirm: "%{name}(@%{acct}) 님이 새 게시물을 올릴 때 이메일로 받으시겠다면 확인을 눌러 주세요."
+      instructions_to_ignore: 왜 이 메일을 받았는지 모르겠다면 지워도 됩니다. 위 링크를 누르지 않으면 구독되지 않습니다.
       subject: 이메일 주소 확인
       title: "%{name} 님으로부터 이메일 업데이트를 받겠습니까?"
     notification:
       create_account: 마스토돈 계정 생성
+      footer:
+        privacy_html: 이 메일은 마스토돈으로 운영되는 서버 %{domain}에서 보냈습니다. 이 서버가 개인정보를 어떻게 처리하는지는 <a href="%{privacy_policy_path}">개인정보 처리방침</a>에서 볼 수 있습니다.
+        reason_for_email_html: '%{name}의 이메일 소식을 받겠다고 하셔서 이 메일을 보냈습니다. 더 받고 싶지 않다면 <a href="%{unsubscribe_path}">구독 해지</a>를 눌러 주세요.'
+      interact_with_this_post:
+        other: 이 게시물들에 반응하고 더 많은 글을 찾아보세요.
       subject:
         plural: "%{name}의 새 게시물"
         singular: '새 게시물: "%{excerpt}"'
@@ -1555,6 +1887,7 @@ ko:
     confirmations:
       show:
         changed_your_mind: 마음이 바뀌었나요?
+        success_html: 이제 %{name} 님이 새 게시물을 올리면 이메일을 받습니다. 스팸함으로 가지 않도록 %{sender}을 연락처에 추가해 두세요.
         title: 가입되었습니다
         unsubscribe: 구독 해제
     disabled: 비활성화됨
@@ -1580,6 +1913,7 @@ ko:
       content: 죄송합니다, 뭔가 잘못 되었습니다.
       title: 이 페이지는 잘못되었습니다
     '503': 이 페이지는 임시적인 서버 문제로 인해 제공 될 수 없습니다.
+    go_home: 홈으로
     noscript_html: 마스토돈을 사용하기 위해서는 자바스크립트를 켜 주십시오. 아니면 <a href="%{apps_path}">네이티브 앱</a> 중 하나를 사용할 수 있습니다.
   existing_username_validator:
     not_found: 해당 사용자명에 대한 로컬 유저를 찾을 수 없습니다
@@ -1669,7 +2003,10 @@ ko:
       incompatible_type: 호환되지 않는 가져오기 유형을 선택함
       invalid_csv_file: '올바르지 않은 CSV 파일입니다. 오류: %{error}'
       invalid_json_file: '올바르지 않은 JSON 파일입니다. 오류: %{error}'
-      over_rows_processing_limit: "%{count}개 이상의 열을 포함합니다"
+      no_data: 이 파일에는 고른 가져오기 종류에 맞는 데이터가 없습니다
+      over_rows_processing_limit:
+        other: "%{count}행보다 많습니다"
+      status_not_found_warning: 필터 중 일부가 이 서버가 모르는 게시물을 숨기고 있습니다. 나중에 서버가 그 게시물을 알게 되어도 자동으로 걸러지지 않습니다.
       too_large: 파일이 너무 큼
     failures: 실패
     imported: 가져옴
@@ -1684,6 +2021,8 @@ ko:
         other: 나의 <strong>차단 목록</strong>을 <strong>%{filename}</strong>에서 가져온 <strong>%{count} 개의 계정</strong>으로 덮어 씌우려고 합니다.
       bookmarks_html:
         other: 나의 <strong>북마크</strong>를 <strong>%{filename}</strong>에서 가져온 <strong>%{count} 개의 게시물</strong>로 덮어 씌우려고 합니다.
+      custom_filters_html:
+        other: "<strong>%{filename}</strong>의 내용으로 <strong>필터를 바꾸려고</strong> 합니다. 새 필터로 최대 <strong>%{count}개</strong>가 추가됩니다."
       domain_blocking_html:
         other: 나의 <strong>도메인 차단 목록</strong>을 <strong>%{filename}</strong>에서 가져온 <strong>%{count} 개의 도메인</strong>으로 덮어 씌우려고 합니다.
       following_html:
@@ -1802,7 +2141,8 @@ ko:
     incoming_migrations_html: 다른 계정을 이 계정으로 이주하고 싶은 경우, 먼저 <a href="%{path}">계정 별칭을 만들어야 합니다</a>.
     moved_msg: 당신의 계정은 %{acct}로 리다이렉트 되고 있으며 팔로워들은 이주 될 것입니다.
     not_redirecting: 현재 이 계정은 어디로도 리다이렉트 되고 있지 않습니다.
-    on_cooldown: 당신은 최근에 이미 계정을 이동했습니다. 이 기능은 %{count}일 후에 다시 이용 가능합니다.
+    on_cooldown:
+      other: 최근에 계정을 옮겼습니다. 이 기능은 %{count}일 뒤에 다시 쓸 수 있습니다.
     past_migrations: 과거 이주
     proceed_with_move: 팔로워 이동
     redirected_msg: 당신의 계정은 이제 %{acct} 로 리다이렉트됩니다.
@@ -1893,6 +2233,7 @@ ko:
     administration_emails: 관리자 이메일 알림
     email_events: 이메일 알림에 대한 이벤트
     email_events_hint: '알림 받을 이벤트를 선택해주세요:'
+    moderation_emails: 모더레이션 이메일 알림
   number:
     human:
       decimal_units:
@@ -1903,8 +2244,11 @@ ko:
           quadrillion: Q
           thousand: K
           trillion: T
+          unit: ''
   otp_authentication:
     code_hint: 확인을 위해 인증 애플리케이션에 생성된 코드를 입력해 주십시오
+    delete: 삭제
+    delete_confirmation: 2단계 인증 수단에서 인증 앱을 삭제할까요?
     description_html: 인증기 앱으로 <strong>2단계 인증</strong>을 활성화 하면 로그인 시 입력 할 토큰을 생성해 주는 전화기가 필요합니다.
     enable: 활성화
     instructions_html: "<strong>Google Authenticator, 또는 타 TOTP 애플리케이션에서 이 QR 코드를 스캔해 주십시오.</strong> 이후 로그인 시에는 이 애플리케이션에서 생성되는 코드가 필요합니다."
@@ -1916,6 +2260,7 @@ ko:
     next: 다음
     older: 이전
     prev: 이전
+    truncate_html: "&hellip;"
   polls:
     errors:
       already_voted: 이미 참여한 설문
@@ -1937,14 +2282,17 @@ ko:
     public_timelines: 공개 타임라인
   privacy:
     email_subscriptions: 이메일로 게시물 보내기
+    email_subscriptions_hint_html: 로그인하지 않은 방문자에게 보이는 이메일 가입란을 프로필에 추가합니다. 방문자가 이메일 주소를 넣고 동의하면, 마스토돈이 공개 게시물 소식을 이메일로 보냅니다.
     hint_html: "<strong>내 프로필과 게시물이 어떻게 발견될지를 제어합니다.</strong> 활성화 하면 마스토돈의 다양한 기능들이 내가 더 많은 사람에게 도달할 수 있도록 도와줍니다. 이 설정이 내 용도에 맞는지 잠시 검토하세요."
     privacy: 개인정보
     privacy_hint_html: 다른 이들을 위해 노출할 수 있는 정보의 양을 조절합니다. 누군가는 다른 이들의 팔로우를 둘러보고 어떤 앱에서 게시물을 올렸는지 살피면서 흥미로운 프로필과 멋진 앱을 발견할 수 있지만, 누군가는 이를 숨기고 싶을 수도 있겠죠.
     reach: 도달
     reach_hint_html: 새로운 사람들이 나를 발견하고 팔로우하도록 허용할지 여부를 제어합니다. 둘러보기 화면에 게시물이 표시되기를 바라나요? 다른 사람들의 팔로우 추천에 표시되기를 바라나요? 모든 새 팔로워를 자동으로 수락하거나 각 팔로워를 세세하게 제어할까요?
+    relays_hint_html: 미리 설정된 릴레이에 참여하면 공개 게시물이 연합우주의 더 많은 사람에게 퍼집니다.
     search: 검색
     search_hint_html: 내가 어떻게 발견될지를 제어합니다. 내가 공개적으로 게시한 것들로 인해 사람들이 날 발견하길 원하나요? 마스토돈 바깥의 사람들이 웹에서 검색을 통해 내 프로필을 발견하길 원하나요? 공개적인 정보에 대해서 모든 검색엔진의 검색결과에서 제외하는 것은 보장할 수 없다는 점에 주의해주세요.
     title: 개인정보와 도달
+    view_relays: 릴레이 관리
   privacy_policy:
     title: 개인정보처리방침
   reactions:
@@ -1975,6 +2323,11 @@ ko:
     remove_selected_followers: 선택한 팔로워 삭제
     remove_selected_follows: 선택한 사용자들을 팔로우 해제
     status: 계정 상태
+  relay_preferences:
+    explanation_html: "%{domain}이 연결할 수 있는 릴레이입니다. <strong>연합 릴레이를 쓰면 공개 게시물이 더 많은 사람에게 닿을 수 있습니다.</strong> 릴레이에 참여하면 <strong>공개</strong> 게시물이 릴레이로 공유되고, 릴레이가 그 글을 더 멀리 퍼뜨릴 수 있습니다. 다른 종류의 게시물은 릴레이로 보내지 않습니다."
+    opt_in: 공유 참여
+    relay: 릴레이
+    title: 릴레이 설정
   remote_follow:
     missing_resource: 리디렉션 대상을 찾을 수 없습니다
   reports:
@@ -1997,8 +2350,10 @@ ko:
       account: "@%{acct}의 공개 게시물"
       tag: "#%{hashtag} 해시태그가 붙은 공개 게시물"
   scheduled_statuses:
-    over_daily_limit: 그 날짜에 대한 %{limit}개의 예약 게시물 제한을 초과합니다
-    over_total_limit: 예약 게시물 제한 %{limit}을 초과합니다
+    over_daily_limit:
+      other: 오늘 예약할 수 있는 게시물 %{count}개를 넘었습니다
+    over_total_limit:
+      other: 예약할 수 있는 게시물 %{count}개를 넘었습니다
     too_soon: 미래의 날짜여야 합니다
   self_destruct:
     lead_html: 안타깝게도, <strong>%{domain}</strong>은 영구적으로 폐쇄됩니다. 이곳의 계정을 가지고 있었다면, 이제 이용할 수 없지만 백업 데이터는 요청할 수 있습니다.
@@ -2056,7 +2411,6 @@ ko:
     appearance: 외관
     authorized_apps: 승인된 애플리케이션
     back: 마스토돈으로 돌아가기
-    delete: 계정 삭제
     development: 개발
     edit_profile: 프로필 편집
     export: 내보내기
@@ -2215,6 +2569,8 @@ ko:
       email_subscription:
         confirmation_html: "%{name}로부터 더이상 메일을 받지 않게 됩니다."
       title: 구독이 해지되었습니다
+      user:
+        confirmation_html: 이제 %{domain} 마스토돈에서 %{type}을 받지 않습니다.
     notification_emails:
       favourite: 좋아요 알림 이메일
       follow: 팔로우 알림 이메일
@@ -2224,8 +2580,10 @@ ko:
     show:
       action: 구독 해지
       email_subscription:
+        confirmation_html: 이 계정이 새 게시물을 올려도 더 이상 이메일을 받지 않습니다.
         title: "%{name} 구독을 해지할까요?"
       user:
+        confirmation_html: "%{domain} 마스토돈에서 %{type}을 더 이상 받지 않습니다."
         title: "%{type} 구독을 해지할까요?"
   user_mailer:
     announcement_published:
@@ -2439,7 +2797,6 @@ ko:
     nickname_hint: 새 보안 키의 별명을 입력해 주세요
     not_enabled: 아직 WebAuthn을 활성화 하지 않았습니다.
     not_supported: 이 브라우저는 보안 키를 지원하지 않습니다
-    otp_required: 보안 키를 사용하기 위해서는 2단계 인증을 먼저 활성화 해 주세요
     registered_on: "%{date}에 등록됨"
   wrapstodon:
     description: "%{name} 님이 마스토돈을 어떻게 사용했는지 확인해봅시다!"

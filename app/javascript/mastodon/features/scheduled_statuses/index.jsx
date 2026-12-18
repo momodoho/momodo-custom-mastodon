@@ -10,13 +10,12 @@ import { Helmet } from '@unhead/react/helmet';
 
 import { useDispatch } from 'react-redux';
 
-import ScheduleIcon from '@/material-icons/400-24px/schedule.svg?react';
 import { loadScheduledStatusCompose } from 'mastodon/actions/compose';
 import { importFetchedStatus } from 'mastodon/actions/importer';
 import { openModal } from 'mastodon/actions/modal';
 import api from 'mastodon/api';
-import Column from 'mastodon/components/column';
-import ColumnHeader from 'mastodon/components/column_header';
+import { Column } from 'mastodon/components/column';
+import { ColumnHeader } from 'mastodon/components/column_header';
 import { LoadingIndicator } from 'mastodon/components/loading_indicator';
 
 const messages = defineMessages({
@@ -166,11 +165,8 @@ const ScheduledStatuses = ({ multiColumn }) => {
   return (
     <Column bindToDocument={!multiColumn} label={intl.formatMessage(messages.heading)}>
       <ColumnHeader
-        icon='clock-o'
-        iconComponent={ScheduleIcon}
         title={intl.formatMessage(messages.heading)}
-        multiColumn={multiColumn}
-        showBackButton
+        withBackButton
       />
 
       {items === null && <LoadingIndicator />}

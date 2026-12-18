@@ -26,14 +26,15 @@ import { layoutFromWindow, transientSingleColumn } from 'mastodon/is_mobile';
 import { WithRouterPropTypes } from 'mastodon/utils/react_router';
 import { checkAnnualReport } from '@/mastodon/reducers/slices/annual_report';
 
-import { uploadCompose, resetCompose, changeComposeSpoilerness } from '../../actions/compose';
+import { uploadCompose } from '../../actions/compose';
 import { clearHeight } from '../../actions/height_cache';
 import { fetchServer, fetchServerTranslationLanguages } from '../../actions/server';
 import { expandHomeTimeline } from '../../actions/timelines';
 import { initialState, forceSingleColumn, me, owner, singleUserMode, trendsEnabled, landingPage, localLiveFeedAccess, disableHoverCards, domain } from '../../initial_state';
 
-import BundleColumnError from './components/bundle_column_error';
-import { NavigationBar } from './components/navigation_bar';
+import { minimizeComposerToggle, openNewComposer } from '@/mastodon/reducers/slices/composer';
+
+import { BundleColumnError } from './components/bundle_column_error';
 import { UploadArea } from './components/upload_area';
 import { HashtagMenuController } from './components/hashtag_menu_controller';
 import { ColumnsArea } from './components/columns_area';
@@ -42,7 +43,6 @@ import ModalContainer from './containers/modal_container';
 import {
   Compose,
   Status,
-  GettingStarted,
   KeyboardShortcuts,
   Firehose,
   AccountTimeline,
@@ -75,9 +75,7 @@ import {
   CollectionDetail,
   CollectionsEditor,
   Blocks,
-  DomainBlocks,
   Mutes,
-  PinnedStatuses,
   Directory,
   OnboardingProfile,
   OnboardingFollows,
@@ -92,7 +90,7 @@ import {
   Quotes,
 } from './util/async-components';
 import { ColumnsContextProvider } from './util/columns_context';
-import { focusColumn, getFocusedItemIndex, focusItemSibling, focusFirstItem, getFocusedColumnIndex } from './util/focusUtils';
+import { focusColumn, getFocusedItemIndex, focusItemSibling, focusFirstItem, getFocusedColumnIndex, focusFirstVisibleItemInColumn } from './util/focusUtils';
 import { WrappedSwitch, WrappedRoute } from './util/react_router_helpers';
 import { CustomHomepage } from 'mastodon/features/custom_homepage';
 
@@ -100,6 +98,8 @@ import { CustomHomepage } from 'mastodon/features/custom_homepage';
 // Without this it ends up in ~8 very commonly used bundles.
 import '../../components/status';
 import { getNavigationSkipLinkId, SkipLinks } from './components/skip_links';
+import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
+import { openInlineSearch } from '@/mastodon/reducers/slices/navigation';
 
 const messages = defineMessages({
   beforeUnload: { id: 'ui.beforeunload', defaultMessage: 'Your draft will be lost if you leave Mastodon.' },
@@ -153,8 +153,9 @@ class SwitchingColumnsArea extends PureComponent {
       const isRtlLayout = document.getElementsByTagName('body')[0]
         ?.classList.contains('rtl');
   	  const modifier = isRtlLayout ? -1 : 1;
+      const scroller = this.node.querySelector('main');
 
-  	  scrollRight(this.node, (this.node.scrollWidth - window.innerWidth) * modifier);
+  	  scrollRight(scroller, (scroller.scrollWidth - scroller.clientWidth) * modifier);
   	}
   }
 
@@ -169,14 +170,14 @@ class SwitchingColumnsArea extends PureComponent {
     const { signedIn } = this.props.identity;
     const pathName = this.props.location.pathname;
 
+    const defaultHomepage = singleColumn ? '/home' : '/';
+
     let rootRedirect;
     if (signedIn) {
       if (forceOnboarding) {
         rootRedirect = '/start';
-      } else if (singleColumn) {
-        rootRedirect = '/home';
       } else {
-        rootRedirect = '/deck/getting-started';
+        rootRedirect = defaultHomepage;
       }
     } else if (singleUserMode && owner && initialState?.accounts[owner]) {
       rootRedirect = `/@${initialState.accounts[owner].username}`;
@@ -190,19 +191,28 @@ class SwitchingColumnsArea extends PureComponent {
       rootRedirect = '/about';
     }
 
+    // Turns a pathname into a location object with a flag to disable the
+    // automatic focusing of the page that happens for user-initiated navigations
+    const redirectWithoutFocusing = (pathname) => ({
+      pathname,
+      state: {
+        ...this.props.location.state,
+        focusTarget: false,
+      }
+    });
+
     return (
       <ColumnsContextProvider multiColumn={!singleColumn}>
         <ColumnsArea ref={this.setRef} singleColumn={singleColumn} domain={domain} minimalShell={minimalShell}>
           <WrappedSwitch>
-            <Redirect from='/' to={{pathname: rootRedirect, state: {...this.props.location.state, focusTarget: false}}} exact />
+            <Redirect from='/' to={redirectWithoutFocusing(rootRedirect)} exact />
 
-            {forceSingleColumn || transientSingleColumn ? <Redirect from='/deck' to='/home' exact /> : null}
+            {(forceSingleColumn || transientSingleColumn) ? <Redirect from='/deck' to={redirectWithoutFocusing('/home')} exact /> : null}
             {(forceSingleColumn || transientSingleColumn) && pathName.startsWith('/deck/') ? <Redirect from={pathName} to={{...this.props.location, pathname: pathName.slice(5)}} /> : null}
             {/* Redirect old bookmarks (without /deck) with home-like routes to the advanced interface */}
-            {!singleColumn && pathName === '/home' ? <Redirect from='/home' to='/deck/getting-started' exact /> : null}
-            {pathName === '/getting-started' ? <Redirect from='/getting-started' to={singleColumn ? '/home' : '/deck/getting-started'} exact /> : null}
+            {!singleColumn && pathName === '/home' ? <Redirect from='/home' to={redirectWithoutFocusing(defaultHomepage)} exact /> : null}
+            <Redirect from='/getting-started' to={redirectWithoutFocusing(defaultHomepage)} exact />
 
-            <WrappedRoute path='/getting-started' component={GettingStarted} content={children} />
             <WrappedRoute path='/keyboard-shortcuts' component={KeyboardShortcuts} content={children} />
             <WrappedRoute path='/about' component={About} content={children} />
             <WrappedRoute path='/privacy-policy' component={PrivacyPolicy} content={children} />
@@ -210,10 +220,10 @@ class SwitchingColumnsArea extends PureComponent {
 
             <WrappedRoute path={['/home', '/timelines/home']} component={HomeTimeline} content={children} />
             {/* momodo: the live feed is this server only — "all" and "other servers" fold into it */}
-            <Redirect from='/timelines/public' to='/public/local' exact />
-            <Redirect from='/timelines/public/local' to='/public/local' exact />
-            <Redirect from='/public' to='/public/local' exact />
-            <Redirect from='/public/remote' to='/public/local' exact />
+            <Redirect from='/timelines/public' to={redirectWithoutFocusing('/public/local')} exact />
+            <Redirect from='/timelines/public/local' to={redirectWithoutFocusing('/public/local')} exact />
+            <Redirect from='/public' to={redirectWithoutFocusing('/public/local')} exact />
+            <Redirect from='/public/remote' to={redirectWithoutFocusing('/public/local')} exact />
             <WrappedRoute path='/public/local' exact component={Firehose} componentParams={{ feedType: 'community' }} content={children} />
             <WrappedRoute path={['/conversations', '/timelines/direct']} component={DirectTimeline} content={children} />
             <WrappedRoute path='/tags/:id' component={HashtagTimeline} content={children} />
@@ -233,7 +243,6 @@ class SwitchingColumnsArea extends PureComponent {
             <WrappedRoute path='/favourites' component={FavouritedStatuses} content={children} />
 
             <WrappedRoute path='/bookmarks' component={BookmarkedStatuses} content={children} />
-            <WrappedRoute path='/pinned' component={PinnedStatuses} content={children} />
 
             <WrappedRoute path='/start/profile' exact component={OnboardingProfile} content={children} />
             <WrappedRoute path={['/start', '/start/follows']} exact component={OnboardingFollows} content={children} />
@@ -269,7 +278,7 @@ class SwitchingColumnsArea extends PureComponent {
 
             <WrappedRoute path='/follow_requests' component={FollowRequests} content={children} />
             <WrappedRoute path='/blocks' component={Blocks} content={children} />
-            <WrappedRoute path='/domain_blocks' component={DomainBlocks} content={children} />
+            <Redirect from='/domain_blocks' to='/blocks/domains' />
             <WrappedRoute path='/followed_tags' component={FollowedTags} content={children} />
             <WrappedRoute path='/mutes' component={Mutes} content={children} />
             <WrappedRoute path='/lists' component={Lists} content={children} />
@@ -281,7 +290,6 @@ class SwitchingColumnsArea extends PureComponent {
       </ColumnsContextProvider>
     );
   }
-
 }
 
 class UI extends PureComponent {
@@ -350,7 +358,7 @@ class UI extends PureComponent {
     if (!this.props.isUploadEnabled) {
       return;
     }
-    if (this.dataTransferIsText(e.dataTransfer)) return false;
+    if (this.dataTransferIsText(e.dataTransfer)) return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -361,7 +369,7 @@ class UI extends PureComponent {
       // do nothing
     }
 
-    return false;
+    return;
   };
 
   handleDrop = (e) => {
@@ -474,34 +482,34 @@ class UI extends PureComponent {
     this.node = c;
   };
 
-  handleHotkeyNew = e => {
+  handleHotkeyToggleCompose = e => {
     e.preventDefault();
-
-    const element = this.node.querySelector('.autosuggest-textarea__textarea');
-
-    if (element) {
-      element.focus();
-    }
+    this.props.dispatch(minimizeComposerToggle());
   };
+
+  handleHotkeyStartNewPost = e => {
+    e.preventDefault();
+    this.props.dispatch(openNewComposer());
+  };
+
+  handleHotkeyNewMessage = (e) => {
+    e.preventDefault();
+    this.props.dispatch(openNewComposer({ type: 'message' }));
+  }
 
   handleHotkeySearch = e => {
     e.preventDefault();
 
-    const element = this.node.querySelector('.search__input');
+    const searchField = this.node.querySelector('[data-main-search="true"]');
+    const isMiniNavVisible = this.node.querySelector('[data-mini-nav]')?.checkVisibility();
 
-    if (element) {
-      element.focus();
+    if (searchField?.checkVisibility()) {
+      searchField.focus();
+    } else if (isMiniNavVisible) {
+      this.props.dispatch(openInlineSearch());
+    } else {
+      this.props.history.push('/search', { focusTarget: FOCUS_TARGET.SEARCH });
     }
-  };
-
-  handleHotkeyForceNew = e => {
-    this.handleHotkeyNew(e);
-    this.props.dispatch(resetCompose());
-  };
-
-  handleHotkeyToggleComposeSpoilers = e => {
-    e.preventDefault();
-    this.props.dispatch(changeComposeSpoilerness());
   };
 
   handleHotkeyFocusColumn = e => {
@@ -519,7 +527,7 @@ class UI extends PureComponent {
   handleMoveUp = () => {
     const currentItemIndex = getFocusedItemIndex();
     if (currentItemIndex === -1) {
-      return focusColumn(getFocusedColumnIndex());
+      return focusFirstVisibleItemInColumn(getFocusedColumnIndex());
     } else {
       return focusItemSibling(currentItemIndex, -1);
     }
@@ -528,7 +536,7 @@ class UI extends PureComponent {
   handleMoveDown = () => {
     const currentItemIndex = getFocusedItemIndex();
     if (currentItemIndex === -1) {
-      return focusColumn(getFocusedColumnIndex());
+      return focusFirstVisibleItemInColumn(getFocusedColumnIndex());
     } else {
       return focusItemSibling(currentItemIndex, 1);
     }
@@ -594,10 +602,6 @@ class UI extends PureComponent {
     this.props.history.push('/favourites');
   };
 
-  handleHotkeyGoToPinned = () => {
-    this.props.history.push('/pinned');
-  };
-
   handleHotkeyGoToProfile = () => {
     this.props.history.push(`/@${this.props.username}`);
   };
@@ -620,10 +624,10 @@ class UI extends PureComponent {
 
     const handlers = {
       help: this.handleHotkeyToggleHelp,
-      new: this.handleHotkeyNew,
+      new: this.handleHotkeyToggleCompose,
       search: this.handleHotkeySearch,
-      forceNew: this.handleHotkeyForceNew,
-      toggleComposeSpoilers: this.handleHotkeyToggleComposeSpoilers,
+      forceNew: this.handleHotkeyStartNewPost,
+      newMessage: this.handleHotkeyNewMessage,
       focusColumn: this.handleHotkeyFocusColumn,
       focusLoadMore: this.handleHotkeyLoadMore,
       moveDown: this.handleMoveDown,
@@ -638,7 +642,6 @@ class UI extends PureComponent {
       goToDirect: this.handleHotkeyGoToDirect,
       goToStart: this.handleHotkeyGoToStart,
       goToFavourites: this.handleHotkeyGoToFavourites,
-      goToPinned: this.handleHotkeyGoToPinned,
       goToProfile: this.handleHotkeyGoToProfile,
       goToBlocked: this.handleHotkeyGoToBlocked,
       goToMuted: this.handleHotkeyGoToMuted,
@@ -651,12 +654,7 @@ class UI extends PureComponent {
     return (
       <Hotkeys global handlers={handlers}>
         <div className={classNames('ui', { 'is-composing': isComposing })} ref={this.setRef}>
-          {!minimalShell && (
-            <SkipLinks
-              multiColumn={layout === 'multi-column'}
-              onFocusGettingStartedColumn={this.handleHotkeyGoToStart}
-            />
-          )}
+          {!minimalShell && <SkipLinks />}
 
           <SwitchingColumnsArea
             identity={this.props.identity}
@@ -669,7 +667,6 @@ class UI extends PureComponent {
             {children}
           </SwitchingColumnsArea>
 
-          {!minimalShell && <NavigationBar />}
           {layout !== 'mobile' && <PictureInPicture />}
           <AlertsController />
           {this.props.identity.signedIn && <RoomUnreadPoller />}

@@ -157,6 +157,7 @@ class ActivityPub::ProcessAccountService < BaseService
     confirmed_username, confirmed_domain = split_acct(webfinger.subject)
 
     raise Error, "Unsupported username format in webfinger response for #{@username}@#{@domain}" unless Account::USERNAME_ONLY_RE.match?(confirmed_username)
+    raise Error, "Malformed subject (#{webfinger.subject}) in webfinger response for #{@username}@#{@domain}" if confirmed_username.blank? || confirmed_domain.blank?
 
     if @username.casecmp(confirmed_username).zero? && @domain.casecmp(confirmed_domain).zero?
       raise Error, "Webfinger response for #{@username}@#{@domain} does not loop back to #{@uri}" if webfinger.self_link_href != @uri
@@ -172,6 +173,7 @@ class ActivityPub::ProcessAccountService < BaseService
     raise Webfinger::RedirectError, "Too many webfinger redirects for URI #{@uri} (stopped at #{@username}@#{@domain})" unless confirmed_username.casecmp(@username).zero? && confirmed_domain.casecmp(@domain).zero?
     raise Error, "Webfinger response for #{@username}@#{@domain} does not loop back to #{@uri}" if webfinger.self_link_href != @uri
     raise Error, "Unsupported username format in webfinger response for #{@username}@#{@domain}" unless Account::USERNAME_ONLY_RE.match?(@username)
+    raise Error, "Malformed subject (#{webfinger.subject}) in webfinger response for #{@uri}" if @username.blank? || @domain.blank?
 
     @webfinger_verified = true
   rescue Webfinger::RedirectError => e
@@ -191,7 +193,6 @@ class ActivityPub::ProcessAccountService < BaseService
     @account.protocol          = :activitypub
     @account.username          = @username
     @account.domain            = @domain
-    @account.private_key       = nil
     @account.suspended_at      = domain_block.created_at if auto_suspend?
     @account.suspension_origin = :local if auto_suspend?
     @account.silenced_at       = domain_block.created_at if auto_silence?
@@ -391,7 +392,7 @@ class ActivityPub::ProcessAccountService < BaseService
         value = value['id']
 
         # Key is contained within the actor document, no need to fetch anything else
-        next { type: :rsa, public_key: key, uri: value } if value.split('#').first == @account.uri
+        next { type: :rsa, public_key: key, uri: value, expires_at: nil, revoked: false } if value.split('#').first == @account.uri
       end
 
       key_id = value
@@ -409,7 +410,7 @@ class ActivityPub::ProcessAccountService < BaseService
       key = value['publicKeyPem']
       next if key.nil?
 
-      { type: :rsa, public_key: key, uri: key_id }
+      { type: :rsa, public_key: key, uri: key_id, expires_at: nil, revoked: false }
     end
   end
 
@@ -423,10 +424,13 @@ class ActivityPub::ProcessAccountService < BaseService
         key_type, key = key_from_multikey(value['publicKeyMultibase'])
         next if key_type.nil?
 
+        expires_at = value['expires'].presence
+        revoked = value['revoked'].present?
+
         value = value['id']
 
         # Key is contained within the actor document, no need to fetch anything else
-        next { type: key_type, public_key: key, uri: value } if value.split('#').first == @account.uri
+        next { type: key_type, public_key: key, uri: value, expires_at:, revoked: } if value.split('#').first == @account.uri
       end
 
       key_id = value
@@ -439,7 +443,10 @@ class ActivityPub::ProcessAccountService < BaseService
       key_type, key = key_from_multikey(value['publicKeyMultibase'])
       next if key_type.nil? || key.nil?
 
-      { type: key_type, public_key: key, uri: key_id }
+      expires_at = value['expires'].presence
+      revoked = value['revoked'].present?
+
+      { type: key_type, public_key: key, uri: key_id, expires_at:, revoked: }
     end
   end
 
@@ -462,10 +469,8 @@ class ActivityPub::ProcessAccountService < BaseService
   end
 
   def property_values
-    return unless @json['attachment'].is_a?(Array)
-
     as_array(@json['attachment'])
-      .select { |attachment| attachment['type'] == 'PropertyValue' }
+      .select { |attachment| attachment.is_a?(Hash) && attachment['type'] == 'PropertyValue' }
       .take(MAX_PROFILE_FIELDS)
       .map { |attachment| attachment.slice('name', 'value') }
   end

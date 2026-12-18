@@ -17,11 +17,10 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { me } from 'mastodon/initial_state';
 
-import ReplyIcon from '@/material-icons/400-24px/reply.svg?react';
 import { importFetchedStatuses } from 'mastodon/actions/importer';
 import api from 'mastodon/api';
-import Column from 'mastodon/components/column';
-import ColumnHeader from 'mastodon/components/column_header';
+import { Column } from 'mastodon/components/column';
+import { ColumnHeader } from 'mastodon/components/column_header';
 import StatusList from 'mastodon/components/status_list';
 
 const messages = defineMessages({
@@ -78,11 +77,8 @@ const UnrepliedMentions = ({ multiColumn }) => {
   return (
     <Column bindToDocument={!multiColumn} label={intl.formatMessage(messages.heading)}>
       <ColumnHeader
-        icon='reply'
-        iconComponent={ReplyIcon}
         title={intl.formatMessage(messages.heading)}
-        multiColumn={multiColumn}
-        showBackButton
+        withBackButton
       />
 
       <StatusList

@@ -1,177 +1,51 @@
-// Fork-specific Bird UI overrides (applied after the upstream Bird UI CSS).
+// Fork-specific Bird UI overrides (applied after Bird UI 5).
+// Bird UI 4 needed rules here for the old nav (hidden unknown icons, fixed item
+// order, logo box). The 5.0 nav renders our own links in the right order with
+// Phosphor icons, and the uploaded logo is handled in components.scss
+// (`.navigation-panel__lockup--custom`), so those rules are gone.
 
-// Show the account switcher's SVG icon — Bird UI hides unknown nav icons and
-// swaps in its own background-image icons, leaving ours blank.
-.column-link#account-switcher-link .icon {
-  width: 22px;
-  height: 22px;
-  background-image: none !important;
+// momodo: profile counters (Followers / Following / Posts). Our markup puts the
+// label INSIDE the link so the whole "Followers 12" is clickable, but Bird UI
+// styles label and number as separate children of the item (row-reverse gives
+// "12 followers") and makes the whole link bold. Recreate the Twitter-style
+// counter inside the link itself.
+:root ._comp_number_fields__item > a {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 4px;
 }
 
-.column-link#account-switcher-link .icon,
-.column-link#account-switcher-link .icon path {
-  display: block !important;
-  fill: currentColor !important;
-  color: inherit;
-  opacity: 1;
-}
-
-// Show the hamburger (More) icon beside the profile picture/name — Bird UI
-// would otherwise blank out this unknown icon.
-.navigation-panel__more-compact .icon,
-.navigation-panel__more-compact .icon path {
-  display: block !important;
-  fill: currentColor !important;
-  background-image: none !important;
-  opacity: 1;
-}
-
-// Logo area sized 50px box, 32px icon (Twitter-style nav).
-.column-link.column-link--logo {
-  width: 50px !important;
-  height: 50px !important;
-  background-size: 32px auto !important;
-}
-
-// No hover pill on the logo. Bird UI paints a rounded grey background on
-// `.column-link:hover > span::before` for nav items, and our custom logo is a
-// <span> inside the logo link, so hovering it laid a grey "shadow" over the
-// logo. It's a home link, not a menu item — keep it flat on hover. Only hover:
-// Bird UI draws the keyboard focus ring on the same ::before, so
-// :focus-visible must keep it.
-.layout-single-column,
-.layout-multiple-columns {
-  .column-link.column-link--logo:hover:not(:focus-visible) > span::before {
-    opacity: 0 !important;
-  }
-}
-
-// Breathing room around the logo. The panel itself only pads 10px, so the logo
-// sat almost flush against the top edge and the gap above/below was uneven
-// (10px above vs 28px below). Even it out: ~22px above. Below it gets a bit
-// more (~36px to the first menu item) — at 24px the logo looked glued to the menu.
-.navigation-panel .navigation-panel__logo {
-  margin-top: 12px !important;
-  margin-bottom: 28px !important;
-}
-
-.navigation-panel .navigation-panel__menu {
-  margin-top: 8px !important;
-}
-
-// Fixed navigation order for the Twitter-style theme (momodo fixed order):
-// Home, Notifications, Direct, Live feed, Bookmarks, Favourites, Lists,
-// Preferences, Account switcher.
-.navigation-panel__menu > li:has(a[href='/home']) {
-  order: 1 !important;
-}
-
-.navigation-panel__menu > li:has(a[href='/notifications']) {
-  order: 2 !important;
-}
-
-.navigation-panel__menu > li:has(a[href='/conversations']) {
-  order: 3 !important;
-}
-
-.navigation-panel__menu > li:has(a[href='/unreplied_mentions']) {
-  order: 3 !important;
-} // 개인 멘션 바로 아래(DOM 후순위)
-.navigation-panel__menu > li:has(a[href^='/public']) {
-  order: 4 !important;
-}
-
-.navigation-panel__menu > li:has(a[href='/bookmarks']) {
-  order: 5 !important;
-}
-
-.navigation-panel__menu > li:has(a[href='/favourites']) {
-  order: 6 !important;
-}
-
-.navigation-panel__menu > li:has(a[href='/lists']) {
-  order: 7 !important;
-}
-
-.navigation-panel__menu > li:has(a[href='/scheduled_statuses']) {
-  order: 7 !important;
-} // 리스트 바로 아래(DOM 후순위)
-.navigation-panel__menu > li:has(a[href='/settings/preferences']) {
-  order: 8 !important;
-}
-
-.navigation-panel__menu > li:has(#account-switcher-link) {
-  order: 9 !important;
-}
-
-// momodo: profile counters (Followers / Following / Posts) — our markup puts the
-// label INSIDE the link so the whole "Followers 12" is clickable, but the Bird UI
-// dist assumes label and number are separate flex children of the <li>
-// (row-reverse → "12 followers"). With a single <a> child that rule is a no-op and
-// the CSS-module `.label { display: block }` stacks the linked items vertically
-// while the unlinked Posts item still gets the Twitter style — mismatched row.
-// Recreate the Twitter-style counter inside the link itself.
-.layout-single-column,
-.layout-multiple-columns {
-  [class*='_comp_number_fields__item'] > a {
-    display: inline-flex;
-    flex-direction: row-reverse;
-    align-items: baseline;
-    gap: 4px;
-  }
-
-  [class*='_comp_number_fields__item'] [class*='_comp_number_fields__label'] {
-    display: inline;
-    text-transform: lowercase;
-    color: var(--color-dim);
-    font-size: var(--font-size-mid);
-    font-weight: 500;
-  }
-}
-
-// Show the scheduled-messages nav icon — Bird UI hides unknown nav icons
-// (same treatment as the account switcher above).
-.column-link[href='/unreplied_mentions'] .icon,
-.column-link[href='/scheduled_statuses'] .icon {
-  width: 22px;
-  height: 22px;
-  background-image: none !important;
-}
-
-.column-link[href='/unreplied_mentions'] .icon,
-.column-link[href='/unreplied_mentions'] .icon path,
-.column-link[href='/scheduled_statuses'] .icon,
-.column-link[href='/scheduled_statuses'] .icon path {
-  display: block !important;
-  fill: currentColor !important;
-  color: inherit;
-  opacity: 1;
+:root ._comp_number_fields__item [class*='_comp_number_fields__label'] {
+  display: inline;
+  text-transform: lowercase;
+  color: var(--color-dim);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 // momodo: profile fields always read "라벨  내용". Bird UI drops the label of any
 // field whose value is a link (YouTube, @mention, …) and paints a site icon in
-// its place, and gives label and value the same dim colour — so the field names
+// its place, and gives label and value the same dim colour, so the field names
 // were either missing or blended into the values. Show every label, dim it, and
 // let the value stand out.
-.layout-single-column,
-.layout-multiple-columns {
+:root
   ._comp_account_header__bioButtonsWrapper
-    dl[class*='fieldList']
-    > div[class*='fieldItem'] {
-    gap: 8px;
+  ._comp_account_header__fieldList
+  > ._comp_account_header__fieldItem {
+  gap: 8px;
 
-    &::before {
-      content: none !important;
-      display: none !important;
-    }
+  &::before {
+    content: none !important;
+    display: none !important;
+  }
 
-    dt {
-      display: block !important;
-      color: var(--color-dim);
-    }
+  dt {
+    display: block !important;
+    color: var(--color-dim);
+  }
 
-    dd {
-      color: var(--color-text-primary);
-    }
+  dd {
+    color: var(--color-text-primary);
   }
 }

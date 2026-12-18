@@ -16,7 +16,7 @@ import {
 } from 'mastodon/api/rooms';
 import { Avatar } from 'mastodon/components/avatar';
 import { Button } from 'mastodon/components/button';
-import { ColumnSearchHeader } from 'mastodon/components/column_search_header';
+import { ColumnSearchHeader } from 'mastodon/components/column/search_header';
 import { DisplayName } from 'mastodon/components/display_name';
 import { Icon } from 'mastodon/components/icon';
 import { LoadingIndicator } from 'mastodon/components/loading_indicator';

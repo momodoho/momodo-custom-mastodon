@@ -1,27 +1,10 @@
-// momodo: a single scheme-aware Bird UI theme.
-
-// The mastodon-bird-ui dist ships separate light/dark stylesheets that differ
-// ONLY in a block of color variables (the Twitter-style layout is identical).
-// We load the DARK dist as the base — it leaves a handful of design-token vars
-// (--color-bg-primary, --color-text-primary, …) to Mastodon's own scheme-aware
-// base, so they go dark in dark mode — and re-apply the bird-ui LIGHT variables
-// only under the light color scheme. This lets the standard light/dark toggle
-// (Preferences → Appearance) drive Bird UI instead of needing two themes.
+// momodo: Twitter-style theme, Mastodon Bird UI 5.0.0-2026-12-02 (MIT,
+// https://github.com/ronilaukkarinen/mastodon-bird-ui) vendored from its src/
+// the same way its scripts/install-to-mastodon.sh does. Since 5.0 it follows
+// the standard light/dark color scheme by itself, so one theme covers both.
 @use 'application';
-@use 'mastodon-bird-ui/bird-ui-dark';
+@use 'mastodon-bird-ui';
 @use 'mastodon-bird-ui/overrides';
-@use 'mastodon-bird-ui/bird-ui-light-vars' as light;
-
-[data-color-scheme='light'],
-html:not([data-color-scheme]) {
-  @include light.vars;
-}
-
-@media (prefers-color-scheme: light) {
-  [data-color-scheme='auto'] {
-    @include light.vars;
-  }
-}
 
 :root {
   --theme-id: 'bird-ui';

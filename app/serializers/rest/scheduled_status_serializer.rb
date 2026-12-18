@@ -10,7 +10,7 @@ class REST::ScheduledStatusSerializer < ActiveModel::Serializer
   end
 
   def params
-    object.params.merge(
+    object.params.symbolize_keys.merge(
       # momodo: snowflake ids exceed JS Number.MAX_SAFE_INTEGER — send as string
       # (upstream stringifies quoted_status_id but forgot in_reply_to_id)
       in_reply_to_id: object.params['in_reply_to_id']&.to_s,

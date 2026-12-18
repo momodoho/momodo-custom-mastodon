@@ -111,7 +111,7 @@ const AccountSwitcherModal = ({ onClose }) => {
   return (
     <div className='modal-root__modal account-switcher-modal'>
       <div className='account-switcher-modal__header'>
-        <button className='account-switcher-modal__close' onClick={onClose} aria-label={intl.formatMessage(messages.close)}>
+        <button type='button' className='account-switcher-modal__close' onClick={onClose} aria-label={intl.formatMessage(messages.close)}>
           <Icon id='close' icon={CloseIcon} />
         </button>
         <h3>{intl.formatMessage(messages.title)}</h3>
@@ -122,6 +122,7 @@ const AccountSwitcherModal = ({ onClose }) => {
           <li
             key={account.id}
             className={`account-switcher-modal__account${account.active ? ' active' : ''}`}
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- the whole row switches; the remove button stops propagation
             role='button'
             tabIndex={0}
             onClick={handleSwitch(account)}
@@ -139,6 +140,7 @@ const AccountSwitcherModal = ({ onClose }) => {
             )}
 
             <button
+              type='button'
               className='account-switcher-modal__account__remove'
               onClick={handleRemove(account)}
               aria-label={intl.formatMessage(messages.remove)}
@@ -151,10 +153,10 @@ const AccountSwitcherModal = ({ onClose }) => {
       </ul>
 
       <div className='account-switcher-modal__actions'>
-        <button className='account-switcher-modal__button' onClick={handleAddAccount}>
+        <button type='button' className='account-switcher-modal__button' onClick={handleAddAccount}>
           {intl.formatMessage(messages.add)}
         </button>
-        <button className='account-switcher-modal__button account-switcher-modal__button--danger' onClick={handleLogoutAll}>
+        <button type='button' className='account-switcher-modal__button account-switcher-modal__button--danger' onClick={handleLogoutAll}>
           {intl.formatMessage(messages.logoutAll)}
         </button>
       </div>

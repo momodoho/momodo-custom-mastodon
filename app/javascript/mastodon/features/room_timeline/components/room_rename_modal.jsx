@@ -65,7 +65,6 @@ export const RoomRenameModal = ({ roomId, onClose }) => {
         aria-labelledby={titleId}
         counterMax={MAX_LENGTH}
         label=''
-        // eslint-disable-next-line jsx-a11y/no-autofocus -- This is a modal, it's fine.
         autoFocus
       />
     </ConfirmationModal>

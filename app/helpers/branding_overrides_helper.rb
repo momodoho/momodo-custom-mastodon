@@ -146,31 +146,9 @@ module BrandingOverridesHelper
     # never leaks into dark (and vice versa) — missing scheme shows the default.
     css << logo_rules("[data-color-scheme='light'] ", light) if light.present?
     css << logo_rules("[data-color-scheme='dark'] ", dark) if dark.present?
-    # In the React app the logo is a real <img> (components/logo.tsx). Bird UI
-    # otherwise paints a `--logo` background on the nav header *and* hides the
-    # inner <img>, which doubled the logo. Kill the background so only the <img>
-    # shows, and let the header box size to it. (Only emitted when this theme has
-    # a custom logo; otherwise the default Bird UI logo is left untouched.)
-    css << <<~CSS
-      .layout-single-column .ui__header__logo,
-      .layout-multiple-columns .ui__header__logo,
-      .layout-single-column .column-link.column-link--logo,
-      .layout-multiple-columns .column-link.column-link--logo {
-        background-image: none !important;
-        width: auto !important;
-        height: auto !important;
-        padding: 0 8px !important;
-      }
-      /* On PC (wide layout) the logo otherwise hugs the ceiling — add breathing room. */
-      @media screen and (min-width: 890px) {
-        .layout-single-column .ui__header__logo,
-        .layout-multiple-columns .ui__header__logo,
-        .layout-single-column .column-link.column-link--logo,
-        .layout-multiple-columns .column-link.column-link--logo {
-          margin-top: 16px !important;
-        }
-      }
-    CSS
+    # In the React app (5.0) the nav header renders the uploaded logo itself
+    # (navigation_panel/header.tsx + components.scss `.navigation-panel__lockup--custom`),
+    # so nothing more is needed here.
     css
   end
 
@@ -208,24 +186,25 @@ module BrandingOverridesHelper
   end
 
   def timeline_opacity_rules
-    # Put the 70% surface on the main panel and make the inner structural
-    # surfaces transparent, so the uploaded background shows through uniformly.
+    # Put the 70% surface on the main column and make the surfaces painted on
+    # top of it transparent, so the uploaded background shows through
+    # uniformly (two layers compound to ~91%, nearly opaque). The desktop nav
+    # stays fully see-through like before 5.0: its sticky header and footer
+    # get their own white fill in 5.0, which left only the middle translucent.
+    # (5.0 class names come from vite.config.mts generateScopedName and are
+    # the same in development and production.)
     <<~CSS
-      .columns-area__panels__main {
+      ._comp_columns_area__main {
         background-color: color-mix(in srgb, var(--color-bg-primary, var(--background-color, #fff)) 70%, transparent) !important;
       }
-      .columns-area__panels__main .column,
-      .columns-area__panels__main .scrollable,
-      .columns-area__panels__main .item-list,
-      .columns-area__panels__main .status,
-      .columns-area__panels__main .status__wrapper,
-      .columns-area__panels__main .detailed-status,
-      .columns-area__panels__main article,
-      .columns-area__panels__main .account,
-      .columns-area__panels__main .column-header,
-      .columns-area__panels__main .column-header__wrapper,
-      .columns-area__panels__main .empty-column-indicator,
-      .columns-area__panels__main .load-more {
+      ._comp_columns_area__main ._comp_column_header__root,
+      ._comp_columns_area__main ._comp_column_header__layout,
+      ._comp_columns_area__main .scrollable,
+      ._comp_columns_area__main article,
+      ._comp_columns_area__main .empty-column-indicator,
+      ._comp_columns_area__main .load-more,
+      ._comp_columns_area__navigationWrapper ._feat_navigation_panel_header__root,
+      ._comp_columns_area__navigationWrapper ._feat_navigation_panel__footer {
         background-color: transparent !important;
         background-image: none !important;
       }

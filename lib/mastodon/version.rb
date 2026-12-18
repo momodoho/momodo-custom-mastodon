@@ -5,15 +5,15 @@ module Mastodon
     module_function
 
     def major
-      4
+      5
     end
 
     def minor
-      7
+      0
     end
 
     def patch
-      10 # momodo: v4.7.2~4.7.10 security fixes are backported (UPGRADING §1-d, §1-e, §1-f)
+      4
     end
 
     def default_prerelease
@@ -45,7 +45,7 @@ module Mastodon
 
     def api_versions
       {
-        mastodon: 11,
+        mastodon: 12,
       }
     end
 

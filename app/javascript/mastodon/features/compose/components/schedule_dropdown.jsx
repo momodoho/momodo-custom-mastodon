@@ -8,10 +8,11 @@ import { defineMessages, useIntl } from 'react-intl';
 
 import { useDispatch, useSelector } from 'react-redux';
 
+import { ClockIcon } from '@phosphor-icons/react';
+
 import { Popover } from '@/mastodon/components/popover';
-import ScheduleIcon from '@/material-icons/400-24px/schedule.svg?react';
 import { changeComposeScheduledAt } from 'mastodon/actions/compose';
-import { IconButton } from 'mastodon/components/icon_button';
+import { IconButton } from 'mastodon/components/button';
 
 const messages = defineMessages({
   schedule: { id: 'compose_form.schedule.title', defaultMessage: 'Schedule post' },
@@ -31,11 +32,6 @@ const toLocalInputValue = (date) => {
 };
 
 const MINIMUM_OFFSET_MINUTES = 6; // backend requires > 5 minutes ahead
-
-const iconStyle = {
-  height: null,
-  lineHeight: '27px',
-};
 
 export const ScheduleDropdown = ({ disabled }) => {
   const intl = useIntl();
@@ -81,18 +77,17 @@ export const ScheduleDropdown = ({ disabled }) => {
 
   return (
     <div ref={setPopoverTarget}>
+      {/* momodo: same round button as the 5.0 composer footer */}
       <IconButton
-        icon='clock-o'
-        iconComponent={ScheduleIcon}
-        title={intl.formatMessage(messages.schedule)}
+        size='sm'
+        icon={ClockIcon}
         disabled={disabled}
         onClick={handleToggle}
-        expanded={isOpen}
-        active={isOpen || !!scheduledAt}
-        size={18}
-        inverted
-        style={iconStyle}
-      />
+        aria-expanded={isOpen}
+        aria-pressed={!!scheduledAt}
+      >
+        {intl.formatMessage(messages.schedule)}
+      </IconButton>
 
       <Popover
         isOpen={isOpen}
