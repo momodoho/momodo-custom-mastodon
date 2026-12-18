@@ -71,9 +71,10 @@ class REST::RoomSerializer < ActiveModel::Serializer
   private
 
   def snippet_for(status)
-    # Drop the Discord-style markdown markers (**bold**, ||spoiler||, …) so the
+    # Drop the Discord-style markdown markers (**bold**, ||spoiler||, {빨강:color}, …) so the
     # preview reads like plain text.
     text = ActionController::Base.helpers.strip_tags(status.text.to_s)
+    text = text.gsub(MomodoMarkdown::COLOR_RE, '\\2')
     MARKDOWN_PAIRS.each { |re| text = text.gsub(re, '\\1') }
     text = text.squish
     return text if text.present?

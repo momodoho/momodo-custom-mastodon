@@ -11,6 +11,7 @@ import SendIcon from '@/material-icons/400-24px/send.svg?react';
 import { submitRoomStatus } from 'mastodon/actions/rooms';
 import api from 'mastodon/api';
 import { Icon } from 'mastodon/components/icon';
+import { SelectionFormatToolbar } from 'mastodon/components/selection_format_toolbar';
 
 const MAX_IMAGES = 4;
 
@@ -112,12 +113,22 @@ export const RoomComposer = ({ roomId }) => {
 
   const canSend = !submitting && !uploading && (text.trim().length > 0 || media.length > 0);
 
+  const grow = useCallback((el) => {
+    // auto-grow like a chat box (up to a few lines)
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, []);
+
   const handleInput = useCallback((e) => {
     setText(e.target.value);
-    // auto-grow like a chat box (up to a few lines)
-    e.target.style.height = 'auto';
-    e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
-  }, []);
+    grow(e.target);
+  }, [grow]);
+
+  // momodo: the selection toolbar changed the text (effects, colors)
+  const handleFormatted = useCallback((value) => {
+    setText(value);
+    requestAnimationFrame(() => textareaRef.current && grow(textareaRef.current));
+  }, [grow]);
 
   return (
     <div className='room-composer'>
@@ -163,6 +174,7 @@ export const RoomComposer = ({ roomId }) => {
             rows={1}
             disabled={submitting}
           />
+          <SelectionFormatToolbar textareaRef={textareaRef} onChange={handleFormatted} value={text} disabled={submitting} />
         </div>
 
         <button

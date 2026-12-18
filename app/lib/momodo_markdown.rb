@@ -10,6 +10,8 @@
 #   **bold**   *italic*   _italic_   ***bold italic***   __underline__
 #   ~~strikethrough~~   ||spoiler||   `inline code`   ```fenced code block```
 #   \* … backslash escapes for literal delimiter characters
+#   {빨강:colored text} … momodo text color from a fixed palette (Korean or
+#   English names, see COLORS); the compose box's selection toolbar writes it
 #
 # Design constraints:
 # - Delimiters are matched only in text, never inside HTML tags/attributes
@@ -26,7 +28,15 @@ class MomodoMarkdown
   FENCED_CODE_RE = /```(.+?)```/m
   FENCE_LANG_RE  = /\A[a-zA-Z0-9+#-]{1,20}\n/
   INLINE_CODE_RE = /`([^`\n]+)`/
-  ESCAPE_RE      = /\\([*_~|`\\])/
+  ESCAPE_RE      = /\\([*_~|`\\{}])/
+
+  # momodo: the text colors the selection toolbar offers. Each name maps to a
+  # CSS class md-color-<key> (colors per light/dark theme live in the SCSS).
+  COLORS = {
+    '빨강' => 'red', '주황' => 'orange', '노랑' => 'yellow', '초록' => 'green', '하늘' => 'sky',
+    '파랑' => 'blue', '보라' => 'purple', '분홍' => 'pink', '회색' => 'gray'
+  }.tap { |colors| colors.values.each { |key| colors[key] = key } }.freeze
+  COLOR_RE = /\{(#{Regexp.union(COLORS.keys.sort_by { |name| -name.length }).source}):((?:(?!\n)[^{}])+?)\}/
 
   # Longer / more specific delimiters first. Each entry:
   # [pattern (content in group 1), opening tag, closing tag]
@@ -45,7 +55,7 @@ class MomodoMarkdown
   end
 
   def to_s
-    return @html unless /[*_~|`\\]/.match?(@html)
+    return @html unless /[*_~|`\\{]/.match?(@html)
 
     split_parts
     build_virtual
@@ -54,6 +64,7 @@ class MomodoMarkdown
     fenced_code_pass
     inline_code_pass
     escape_pass
+    color_pass
     emphasis_passes
 
     apply_ops
@@ -119,6 +130,20 @@ class MomodoMarkdown
     each_match(ESCAPE_RE) do |match|
       record_op(match.begin(0), 1, '') # drop the backslash, keep the character
       mask(match.begin(0), 2)          # neither may act as a delimiter anymore
+    end
+  end
+
+  def color_pass
+    each_match(COLOR_RE) do |match|
+      opener_length = match.begin(2) - match.begin(0)
+
+      record_op(match.begin(0), opener_length, %(<span class="md-color md-color-#{COLORS[match[1]]}">))
+      record_op(match.end(2), 1, '</span>')
+
+      # Like emphasis: only the markers are consumed, so the colored text can
+      # still be bold, struck through, a spoiler…
+      mask(match.begin(0), opener_length)
+      mask(match.end(2), 1)
     end
   end
 

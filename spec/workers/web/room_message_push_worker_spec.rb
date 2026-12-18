@@ -88,6 +88,12 @@ RSpec.describe Web::RoomMessagePushWorker do
       expect(sent.pluck('body').join).to_not include('비밀', '스포일러 본문')
     end
 
+    it 'shows colored text without the color markers' do
+      described_class.new.perform(bob_subscription.id, post_in_room(alice, '{빨강:중요} 공지').id)
+
+      expect(sent.first['body']).to end_with('중요 공지')
+    end
+
     it 'marks the recipient when the browser also gets pushes for another account' do
       subscribe(carol, bob_endpoint)
 

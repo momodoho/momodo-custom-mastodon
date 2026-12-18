@@ -91,7 +91,7 @@ class Web::RoomMessagePushWorker < Web::PushNotificationWorker
   def message_text
     return @status.spoiler_text if @status.spoiler_text.present?
 
-    text = HTMLEntities.new.decode(strip_tags(@status.text.to_s)).gsub(SPOILER, '▒▒▒').squish
+    text = HTMLEntities.new.decode(strip_tags(@status.text.to_s)).gsub(MomodoMarkdown::COLOR_RE, '\\2').gsub(SPOILER, '▒▒▒').squish
     return text if text.present?
 
     I18n.t('web_app.push.room_message_media', count: @status.ordered_media_attachments.size)

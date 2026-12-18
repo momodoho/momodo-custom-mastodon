@@ -14,6 +14,7 @@ import { missingAltTextModal } from 'mastodon/initial_state';
 
 import AutosuggestInput from 'mastodon/components/autosuggest_input';
 import AutosuggestTextarea from 'mastodon/components/autosuggest_textarea';
+import { SelectionFormatToolbar } from 'mastodon/components/selection_format_toolbar';
 import { Button } from 'mastodon/components/button';
 import { injectIntl } from '@/mastodon/components/intl';
 import EmojiPickerDropdown from '../containers/emoji_picker_dropdown_container';
@@ -335,6 +336,9 @@ class ComposeForm extends ImmutablePureComponent {
             lang={this.props.lang}
             className='compose-form__input'
           />
+
+          {/* momodo: select text → effects and colors toolbar */}
+          <SelectionFormatToolbar textareaRef={this.textareaRef} onChange={this.props.onChange} value={this.props.text} disabled={isSubmitting} />
 
           <PollForm />
           <UploadForm />

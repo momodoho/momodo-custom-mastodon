@@ -10,6 +10,7 @@ import { Popover } from '@/mastodon/components/popover';
 import CodeIcon from '@/material-icons/400-24px/code.svg?react';
 import FormatBoldIcon from '@/material-icons/400-24px/format_bold.svg?react';
 import FormatItalicIcon from '@/material-icons/400-24px/format_italic.svg?react';
+import FormatPaintIcon from '@/material-icons/400-24px/format_paint.svg?react';
 import FormatStrikethroughIcon from '@/material-icons/400-24px/format_strikethrough.svg?react';
 import FormatUnderlinedIcon from '@/material-icons/400-24px/format_underlined.svg?react';
 import TextFormatIcon from '@/material-icons/400-24px/text_format.svg?react';
@@ -27,6 +28,7 @@ const messages = defineMessages({
   spoiler_meta: { id: 'compose_form.format.spoiler_meta', defaultMessage: 'Hidden until clicked' },
   code: { id: 'compose_form.format.code', defaultMessage: 'Code' },
   codeblock: { id: 'compose_form.format.codeblock', defaultMessage: 'Code block' },
+  color: { id: 'compose_form.format.color', defaultMessage: 'Text color' },
 });
 
 const FORMAT_SYNTAX = {
@@ -37,6 +39,8 @@ const FORMAT_SYNTAX = {
   spoiler: { prefix: '||', suffix: '||' },
   code: { prefix: '`', suffix: '`' },
   codeblock: { prefix: '```\n', suffix: '\n```' },
+  // momodo: text color (other colors: select the text and use the toolbar)
+  color: { prefix: '{빨강:', suffix: '}' },
 };
 
 const iconStyle = {
@@ -84,9 +88,10 @@ export const FormatDropdown = ({ onSelect, disabled }) => {
     { value: 'italic', icon: 'italic', iconComponent: FormatItalicIcon, text: intl.formatMessage(messages.italic), meta: '*텍스트*' },
     { value: 'underline', icon: 'underline', iconComponent: FormatUnderlinedIcon, text: intl.formatMessage(messages.underline), meta: '__텍스트__' },
     { value: 'strikethrough', icon: 'strikethrough', iconComponent: FormatStrikethroughIcon, text: intl.formatMessage(messages.strikethrough), meta: '~~텍스트~~' },
-    { value: 'spoiler', icon: 'eye-slash', iconComponent: VisibilityOffIcon, text: intl.formatMessage(messages.spoiler), meta: `||텍스트|| — ${intl.formatMessage(messages.spoiler_meta)}` },
+    { value: 'spoiler', icon: 'eye-slash', iconComponent: VisibilityOffIcon, text: intl.formatMessage(messages.spoiler), meta: `||텍스트|| ${intl.formatMessage(messages.spoiler_meta)}` },
     { value: 'code', icon: 'code', iconComponent: CodeIcon, text: intl.formatMessage(messages.code), meta: '`코드`' },
     { value: 'codeblock', icon: 'code', iconComponent: CodeIcon, text: intl.formatMessage(messages.codeblock), meta: '```여러 줄```' },
+    { value: 'color', icon: 'format-paint', iconComponent: FormatPaintIcon, text: intl.formatMessage(messages.color), meta: '{빨강:텍스트}' },
   ];
 
   return (
