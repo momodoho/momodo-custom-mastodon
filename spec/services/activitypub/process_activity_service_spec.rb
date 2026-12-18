@@ -98,19 +98,23 @@ RSpec.describe ActivityPub::ProcessActivityService do
       end
 
       it 'processes payload with actor if valid proof exists' do
+        payload['@context'] = ['https://www.w3.org/ns/activitystreams', 'https://w3id.org/security/data-integrity/v2', 'https://w3id.org/security/v1']
+
         payload['proof'] = {
           'type' => 'DataIntegrityProof',
           'proofPurpose' => 'assertionMethod',
           'cryptosuite' => 'eddsa-jcs-2022',
         }
 
-        signature_double = instance_double(ActivityPub::ObjectIntegrityProof, verify_actor!: actor)
+        signature_double = instance_double(ActivityPub::ObjectIntegrityProof, verify!: ActivityPub::ObjectIntegrityProof::VerificationResult.new(actor:, verified_document: payload.without('proof', 'signature').deep_stringify_keys))
         allow(ActivityPub::ObjectIntegrityProof).to receive(:new).and_return(signature_double)
         allow(ActivityPub::Activity).to receive(:factory).with(instance_of(Hash), actor, instance_of(Hash))
 
         subject.call(json, forwarder)
 
-        expect(ActivityPub::Activity).to have_received(:factory).with(instance_of(Hash), actor, instance_of(Hash))
+        # momodo: GHSA-g9cx (4.7.10) — what gets processed is the document the proof
+        # actually covered, not the compacted copy.
+        expect(ActivityPub::Activity).to have_received(:factory).with(payload.without('proof', 'signature').deep_stringify_keys, actor, instance_of(Hash))
       end
 
       it 'does not process payload if invalid proof exists' do
@@ -120,7 +124,7 @@ RSpec.describe ActivityPub::ProcessActivityService do
           'cryptosuite' => 'eddsa-jcs-2022',
         }
 
-        signature_double = instance_double(ActivityPub::ObjectIntegrityProof, verify_actor!: nil)
+        signature_double = instance_double(ActivityPub::ObjectIntegrityProof, verify!: nil)
         allow(ActivityPub::ObjectIntegrityProof).to receive(:new).and_return(signature_double)
         allow(ActivityPub::Activity).to receive(:factory).with(instance_of(Hash), actor, instance_of(Hash))
 
@@ -140,7 +144,7 @@ RSpec.describe ActivityPub::ProcessActivityService do
         ld_sig_double = instance_double(ActivityPub::LinkedDataSignature, verify_actor!: nil)
         allow(ActivityPub::LinkedDataSignature).to receive(:new).and_return(ld_sig_double)
 
-        signature_double = instance_double(ActivityPub::ObjectIntegrityProof, verify_actor!: actor)
+        signature_double = instance_double(ActivityPub::ObjectIntegrityProof, verify!: ActivityPub::ObjectIntegrityProof::VerificationResult.new(actor:, verified_document: payload.without('proof', 'signature').deep_stringify_keys))
         allow(ActivityPub::ObjectIntegrityProof).to receive(:new).and_return(signature_double)
 
         allow(ActivityPub::Activity).to receive(:factory).with(instance_of(Hash), actor, instance_of(Hash))

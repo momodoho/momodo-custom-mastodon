@@ -58,7 +58,18 @@ class ActivityPub::ProcessActivityService < BaseService
       # This would require keeping the original JSON around and changing forwarding logic in
       # a few places. This is not worth it right now since FEP-8b32 is not widely supported,
       # but could be worth doing in the future.
-      @account ||= actor_from_verified_object_integrity_proof(original_json)
+      # momodo: upstream 4.7.10 (838f733819) does this through forwarding (daaadc8e7f, not
+      # taken). Only the security part is kept here: when the proof is what verified the
+      # activity, process the document that was actually verified, not the compacted one
+      # (an attacker could have extended the context).
+      if @account.nil?
+        verify_object_integrity_proof(original_json).tap do |verification_result|
+          next if verification_result.nil?
+
+          @account = verification_result.actor
+          @json = verification_result.verified_document
+        end
+      end
     end
 
     return if !@account.is_a?(Account) || different_actor? || suspended_actor? || @account.local?
@@ -102,11 +113,11 @@ class ActivityPub::ProcessActivityService < BaseService
     nil
   end
 
-  def actor_from_verified_object_integrity_proof(original_json)
+  def verify_object_integrity_proof(original_json)
     return unless original_json['proof'].present? && original_json['actor'] == @json['actor']
-    return if domain_not_allowed?(@json['proof']['verificationMethod'])
+    return if domain_not_allowed?(original_json['proof']['verificationMethod'])
 
     # Verification is done on the original JSON without a signature
-    ActivityPub::ObjectIntegrityProof.new(original_json.without('signature')).verify_actor!
+    ActivityPub::ObjectIntegrityProof.new(original_json.without('signature')).verify!
   end
 end
