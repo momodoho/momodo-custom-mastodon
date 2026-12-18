@@ -2,9 +2,15 @@ import { useCallback } from 'react';
 
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
-import { MinusIcon, XIcon, ArrowSquareUpLeftIcon } from '@phosphor-icons/react';
+import {
+  MinusIcon,
+  XIcon,
+  ArrowSquareUpLeftIcon,
+  PushPinIcon,
+} from '@phosphor-icons/react';
 
-import { IconButton } from '@/mastodon/components/button';
+import { changeSetting } from '@/mastodon/actions/settings';
+import { IconButton, ToggleIconButton } from '@/mastodon/components/button';
 import {
   closeComposer,
   minimizeComposerToggle,
@@ -83,9 +89,39 @@ export const ComposeFormHeader: React.FC<{
     dispatch(minimizeComposerToggle());
   }, [dispatch]);
 
+  const keepOpen = useAppSelector(
+    (state) => !!state.settings.getIn(['composer', 'keepOpenAfterPost']),
+  );
+  const onToggleKeepOpen = useCallback(() => {
+    dispatch(changeSetting(['composer', 'keepOpenAfterPost'], !keepOpen));
+  }, [dispatch, keepOpen]);
+
   return (
     <header className={classes.header}>
       <h2 id={id}>{intl.formatMessage(titleMessage)}</h2>
+
+      {!isMinimized && (
+        <ToggleIconButton
+          size='sm'
+          variant='ghost'
+          icon={PushPinIcon}
+          active={keepOpen}
+          onClick={onToggleKeepOpen}
+          tooltipPlacement='top'
+        >
+          {keepOpen ? (
+            <FormattedMessage
+              id='compose.keep_open.on'
+              defaultMessage='Keep open after posting (on)'
+            />
+          ) : (
+            <FormattedMessage
+              id='compose.keep_open.off'
+              defaultMessage='Keep open after posting (off)'
+            />
+          )}
+        </ToggleIconButton>
+      )}
 
       {!noMinimize && (
         <IconButton

@@ -49,3 +49,45 @@
     color: var(--color-text-primary);
   }
 }
+
+// momodo: compact column header ("홈" etc.), 45px. Bird UI gives it a 50px
+// minimum plus 12px/8px padding, which made it 72px tall.
+:root ._comp_column_header__layout {
+  min-height: 44px;
+  padding-block: 0;
+}
+
+// momodo: even icon weight in the navigation. Bird UI paints its own 2px line
+// icons on seven links (home, explore, public, notifications, messages,
+// bookmarks, favourites); every other link keeps Mastodon's lighter Phosphor
+// icon, so the menu mixed two weights. Thicken the Phosphor paths (viewBox 256,
+// so 5 units ≈ 0.45px at 22px) to match. Bird UI's own icons hide their paths,
+// so this does not touch them.
+:root
+  :is(
+    ._feat_navigation_panel__root,
+    ._feat_navigation_panel_collapsed__root,
+    ._feat_navigation_panel_mobile_nav__root
+  )
+  svg[viewBox='0 0 256 256']
+  path {
+  stroke: currentcolor;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+// Bird UI's "public" icon is a filled planet drawn thinner than its line icons
+// (and cannot be thickened with stroke). Draw a 2px line globe like the others,
+// as a mask so it follows the text colour in both light and dark.
+:root ._feat_navigation_panel_navigation_link__link[href^='/public'] svg {
+  background: currentcolor !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+:root
+  ._feat_navigation_panel_navigation_link__link[href^='/public'][aria-current='page']
+  svg {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'/%3E%3C/svg%3E");
+}

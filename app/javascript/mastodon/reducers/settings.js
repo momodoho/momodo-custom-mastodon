@@ -14,6 +14,14 @@ const initialState = ImmutableMap({
 
   skinTone: 1,
 
+  // momodo: keep the composer popup open after posting, for writing many
+  // posts in a row (pin button in the composer header), and whether the
+  // home timeline composer box is folded (features/compose/inline_composer).
+  composer: ImmutableMap({
+    keepOpenAfterPost: false,
+    inlineCollapsed: false,
+  }),
+
   trends: ImmutableMap({
     show: true,
   }),

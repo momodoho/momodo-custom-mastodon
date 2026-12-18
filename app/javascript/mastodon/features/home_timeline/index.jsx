@@ -22,6 +22,8 @@ import { AnnualReportTimeline } from '../annual_report/timeline';
 import { ColumnHeader } from '@/mastodon/components/column_header';
 import { HomeColumnSettings } from './components/column_settings_redesign';
 import { MultiColumnMenuItems } from '@/mastodon/components/column_header/multicolumn_settings';
+import { HomeInlineComposer } from '@/mastodon/features/compose/inline_composer'; // momodo
+import { HomeRefreshButton } from './components/momodo_refresh_button'; // momodo
 
 const messages = defineMessages({
   title: { id: 'column.home', defaultMessage: 'Home' },
@@ -109,6 +111,7 @@ class HomeTimeline extends PureComponent {
     const pinned = !!columnId;
     const { signedIn } = this.props.identity;
     const banners = [
+      <HomeInlineComposer key='momodo-inline-composer' />,
       <CriticalUpdateBanner key='critical-update-banner' />,
       <AnnualReportTimeline key='annual-report' />
     ];
@@ -119,7 +122,8 @@ class HomeTimeline extends PureComponent {
           title={intl.formatMessage(messages.title)}
           withBackButton={multiColumn && !pinned && 'auto'}
           withUnreadMarker={hasUnread}
-          extraButtons={
+          extraButtons={<>
+            <HomeRefreshButton />{/* momodo */}
             <HomeColumnSettings>
               {multiColumn &&
                 <MultiColumnMenuItems
@@ -130,7 +134,7 @@ class HomeTimeline extends PureComponent {
                 />
               }
             </HomeColumnSettings>
-          }
+          </>}
         />
 
         {signedIn ? (

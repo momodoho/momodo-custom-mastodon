@@ -1,0 +1,53 @@
+// momodo: composer box at the top of the home timeline (inline_composer.tsx).
+
+.root {
+  position: relative;
+  border-bottom: var(--bw-default, 1px) solid var(--color-border-primary);
+}
+
+.form {
+  // Let the timeline background through like the posts below it.
+  background: transparent;
+  padding-block-start: var(--space-3);
+
+  // Room for the fold button at the end of the visibility / language row.
+  :global(._feat_compose__toolbar) {
+    padding-inline-end: calc(32px + var(--space-2));
+  }
+}
+
+// The content warning field is painted with the popup's white; here it has to
+// sit on the timeline background like the text area does.
+.form :global(._feat_compose__sensitive) {
+  background: transparent;
+}
+
+// Same height and inset as the buttons in the toolbar row.
+.collapseButton {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-4);
+}
+
+.collapsedRoot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--bw-default, 1px) solid var(--color-border-primary);
+}
+
+.collapsedText {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: text;
+}

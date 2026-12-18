@@ -244,10 +244,24 @@ type ComposeNewPayload = (
 
 export const openNewComposer = createAppThunk(
   (payload: ComposeNewPayload | undefined = {}, { dispatch, getState }) => {
+    // momodo: a draft can exist while the popup is hidden when it was typed
+    // in the home timeline box (features/compose/inline_composer.tsx).
+    const wasHidden = getState().composer.displayState === 'hidden';
+
     // Always show the composer if it is closed or minimized.
     dispatch(composerSlice.actions.showComposer());
 
     const isChanged = selectComposerIsChanged(getState());
+    // momodo: a plain "new post" then just moves that draft into the popup.
+    if (
+      !payload.force &&
+      isChanged &&
+      wasHidden &&
+      (payload.type ?? 'post') === 'post'
+    ) {
+      dispatch(requestComposerFocus());
+      return;
+    }
     if (!payload.force && isChanged) {
       dispatch(
         openModal({
@@ -309,6 +323,12 @@ export const closeComposer = createAppThunk((_arg, { getState, dispatch }) => {
  */
 export const closeOrMinimizeComposer = createAppThunk(
   (_arg, { getState, dispatch }) => {
+    // momodo: Escape typed in the home timeline box must not minimise a
+    // popup that is not open (features/compose/inline_composer.tsx).
+    if (getState().composer.displayState === 'hidden') {
+      return;
+    }
+
     const isChanged = selectComposerIsChanged(getState());
 
     if (isChanged) {
@@ -337,7 +357,7 @@ export const submitComposer = createAppThunk(
       dispatch(changeCompose(textareaValue));
     }
 
-    const { compose, meta, statuses, server, settings } = getState();
+    const { compose, meta, statuses, server, settings, composer } = getState();
 
     const text =
       (compose.get('text') as string) + (compose.get('spoiler_text') as string);
@@ -381,6 +401,16 @@ export const submitComposer = createAppThunk(
       !settings.getIn(['dismissed_banners', PRIVATE_QUOTE_MODAL_ID]);
 
     const { force, redirectOnSuccess } = arg;
+    // momodo: with the pin on, an ordinary new post or reply leaves the
+    // composer open and empty for the next one. Edits still close, and so do
+    // direct messages: the fresh composer would fall back to the default
+    // visibility, and the next message could go out as a public post.
+    const keepOpen =
+      composer.displayState === 'showing' &&
+      !!settings.getIn(['composer', 'keepOpenAfterPost']) &&
+      !compose.get('id') &&
+      privacy !== 'direct' &&
+      !redirectOnSuccess;
 
     if (
       !!meta.get('missing_alt_text_modal') &&
@@ -408,7 +438,11 @@ export const submitComposer = createAppThunk(
             window.location.assign(status.url);
           }
 
-          dispatch(resetComposer());
+          if (keepOpen) {
+            dispatch(openNewComposer({ force: true }));
+          } else {
+            dispatch(resetComposer());
+          }
         }),
       );
     }
