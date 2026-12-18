@@ -183,4 +183,23 @@ RSpec.describe 'Multi-account ring persistence' do
       expect(SessionActivation.where(id: idle.map(&:id)).count).to be < limit
     end
   end
+
+  describe 'ten accounts in one browser' do
+    let(:users) do
+      Array.new(10) { |i| Fabricate(:user, email: "ring#{i}@example.com", password: "password-ring#{i}", confirmed_at: Time.now.utc) }
+    end
+
+    it 'keeps all ten signed in and switchable, oldest included' do
+      users.each_with_index { |user, i| sign_in_with(user.email, "password-ring#{i}") }
+
+      expect(current).to eq users.last
+      expect(ring_users).to match_array(users.map { |user| user.account.username })
+
+      switch_to(users.first)
+
+      expect(response).to have_http_status(204)
+      expect(current).to eq users.first
+      expect(ring_users.size).to eq 10
+    end
+  end
 end
