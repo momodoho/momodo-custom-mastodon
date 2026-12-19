@@ -11,10 +11,13 @@ class PublishScheduledStatusWorker
 
     return true if scheduled_status.account.user_disabled?
 
-    PostStatusService.new.call(
-      scheduled_status.account,
-      options_with_objects(scheduled_status.params.with_indifferent_access)
-    )
+    # momodo: already length-checked when scheduled; a lowered limit must not drop it
+    MomodoStatusLength.without_limit do
+      PostStatusService.new.call(
+        scheduled_status.account,
+        options_with_objects(scheduled_status.params.with_indifferent_access)
+      )
+    end
   rescue ActiveRecord::RecordNotFound, ActiveRecord::RecordInvalid
     true
   end

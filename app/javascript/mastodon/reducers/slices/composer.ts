@@ -29,6 +29,7 @@ import type {
   StatusVisibility,
 } from '@/mastodon/api_types/statuses';
 import { countableText } from '@/mastodon/features/compose/util/counter';
+import { momodoMaxChars } from '@/mastodon/features/compose/util/momodo_max_chars';
 import {
   createAppSelector,
   createAppThunk,
@@ -367,8 +368,12 @@ export const submitComposer = createAppThunk(
       dispatch(composerSlice.actions.addError('empty'));
     }
 
-    const maxChars =
-      server.server.item?.configuration.statuses.max_characters ?? 500;
+    // momodo: editing an older post allows its original length
+    const maxChars = momodoMaxChars(
+      server.server.item?.configuration.statuses.max_characters,
+      compose.get('id'),
+      compose.get('momodo_edit_chars'),
+    );
     const textLength = length(countableText(text));
     if (textLength > maxChars) {
       dispatch(composerSlice.actions.addError('too-long'));

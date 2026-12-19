@@ -73,14 +73,14 @@ class Form::AdminSettings
     theme_color
     custom_robots
     override_robots
-  ) + BRAND_UPLOAD_KEYS + BRAND_COLOR_KEYS + MomodoDefaultProfileImages::UPLOAD_KEYS).freeze
+  ) + BRAND_UPLOAD_KEYS + BRAND_COLOR_KEYS + MomodoDefaultProfileImages::UPLOAD_KEYS + MomodoStatusLength::SETTING_KEYS).freeze
 
-  INTEGER_KEYS = %i(
+  INTEGER_KEYS = (%i(
     media_cache_retention_period
     content_cache_retention_period
     backups_retention_period
     min_age
-  ).freeze
+  ) + MomodoStatusLength::SETTING_KEYS).freeze
 
   BOOLEAN_KEYS = %i(
     allow_referrer_origin
@@ -136,6 +136,7 @@ class Form::AdminSettings
   validates :remote_topic_feed_access, inclusion: { in: FEED_ACCESS_MODES }, if: -> { defined?(@remote_topic_feed_access) }
   validates :media_cache_retention_period, :content_cache_retention_period, :backups_retention_period, numericality: { only_integer: true }, allow_blank: true, if: -> { defined?(@media_cache_retention_period) || defined?(@content_cache_retention_period) || defined?(@backups_retention_period) }
   validates :min_age, numericality: { only_integer: true }, allow_blank: true, if: -> { defined?(@min_age) }
+  validates :status_max_characters, numericality: { only_integer: true, greater_than_or_equal_to: MomodoStatusLength::MIN, less_than_or_equal_to: MomodoStatusLength::MAX }, allow_blank: true, if: -> { defined?(@status_max_characters) } # momodo
   validates :site_short_description, length: { maximum: DESCRIPTION_LIMIT }, if: -> { defined?(@site_short_description) }
   validates :thumbnail_description, length: { maximum: DESCRIPTION_LIMIT }, if: -> { defined?(@thumbnail_description) }
   validates :status_page_url, url: true, allow_blank: true
@@ -186,6 +187,7 @@ class Form::AdminSettings
       else
         setting = Setting.where(var: key).first_or_initialize(var: key)
         setting.update(value: typecast_value(key, instance_variable_get(:"@#{key}")))
+        MomodoStatusLength.setting_saved(key) # momodo: refresh instance API max_characters
       end
     end
   end

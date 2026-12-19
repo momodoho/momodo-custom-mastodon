@@ -49,5 +49,8 @@
               input_html: { rows: 8 },
               wrapper: :with_block_label
 
+  -# momodo: maximum post length
+  = render 'admin/settings/about/momodo_status_max_characters', f: f
+
   .actions
     = f.button :button, t('generic.save_changes'), type: :submit

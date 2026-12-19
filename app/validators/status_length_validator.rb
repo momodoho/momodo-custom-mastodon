@@ -7,14 +7,16 @@ class StatusLengthValidator < ActiveModel::Validator
 
   def validate(status)
     return unless status.local? && !status.reblog?
+    return unless MomodoStatusLength.check?(status) # momodo: admin limit, never retroactive
 
-    status.errors.add(:text, I18n.t('statuses.over_character_limit', max: MAX_CHARS)) if too_long?(status)
+    max_chars = MomodoStatusLength.max_chars_for(status) { |text, spoiler_text| countable_length([spoiler_text, countable_text(text)].join) } # momodo
+    status.errors.add(:text, I18n.t('statuses.over_character_limit', max: max_chars)) if too_long?(status, max_chars)
   end
 
   private
 
-  def too_long?(status)
-    countable_length(combined_text(status)) > MAX_CHARS
+  def too_long?(status, max_chars = MAX_CHARS)
+    countable_length(combined_text(status)) > max_chars
   end
 
   def countable_length(str)

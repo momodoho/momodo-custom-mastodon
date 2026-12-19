@@ -68,6 +68,7 @@ import { STORE_HYDRATE } from '../actions/store';
 import { me } from '../initial_state';
 import { unescapeHTML } from '../utils/html';
 import { uuid } from '../uuid';
+import { momodoEditChars } from '../features/compose/util/momodo_max_chars'; // momodo
 
 const initialState = ImmutableMap({
   mounted: 0,
@@ -740,6 +741,7 @@ export const composeReducer = (state = initialState, action) => {
       const [accts, body] = splitLeadingMentions(action.text);
 
       map.set('id', action.status.get('id'));
+      map.set('momodo_edit_chars', momodoEditChars(action.text, action.spoiler_text)); // momodo: max length when editing
       map.set('text', inReplyTo ? body : action.text);
       map.set('reply_mentions', inReplyTo ? textToReplyMentions(accts, action.status) : ImmutableList());
       map.set('in_reply_to', inReplyTo);

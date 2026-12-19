@@ -10,6 +10,7 @@ import { createAppSelector } from '@/mastodon/store';
 import { DAY, MINUTE } from '@/mastodon/utils/time';
 
 import { countableText } from '../util/counter';
+import { momodoMaxChars } from '../util/momodo_max_chars';
 
 export const selectComposePrivacy = createAppSelector(
   [
@@ -71,13 +72,16 @@ export const selectComposeCharsCount = createAppSelector(
     // momodo: reply recipients live outside the textarea but are sent in front
     // of the text, so they count too.
     (state) => replyMentionsPrefix(state),
+    // momodo: editing an older post allows its original length
+    (state) => state.compose.get('id') as unknown,
+    (state) => state.compose.get('momodo_edit_chars') as unknown,
   ],
-  (maxChars, text, spoilerText, mentionPrefix) => {
+  (maxChars, text, spoilerText, mentionPrefix, editingId, editChars) => {
     const allText = countableText(`${mentionPrefix}${text}`) + spoilerText;
     return {
       text,
       allText,
-      max: maxChars ?? 500,
+      max: momodoMaxChars(maxChars, editingId, editChars),
       current: length(allText),
     };
   },

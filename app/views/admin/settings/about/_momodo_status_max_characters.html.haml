@@ -1,0 +1,6 @@
+-# momodo: maximum post length (app/lib/momodo_status_length.rb)
+.fields-group
+  = f.input :status_max_characters,
+            as: :integer,
+            input_html: { min: MomodoStatusLength::MIN, max: MomodoStatusLength::MAX, step: 1, placeholder: MomodoStatusLength.default },
+            wrapper: :with_block_label
