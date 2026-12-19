@@ -2889,3 +2889,11 @@ h3.server-checks-category {
     }
   }
 }
+
+// momodo: default avatar preview on the branding page — keep it avatar-sized
+// instead of filling the whole column.
+.fields-group__thumbnail.momodo-default-profile-image--default_avatar {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+}

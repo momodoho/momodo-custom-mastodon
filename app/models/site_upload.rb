@@ -63,11 +63,12 @@ class SiteUpload < ApplicationRecord
     %w(logo login_bg app_bg).product(%w(default birdui), %w(light dark)).to_h do |asset, theme, scheme|
       [:"#{asset}_#{theme}_#{scheme}", {}.freeze]
     end
-  ).freeze
+  ).merge(MomodoDefaultProfileImages::SITE_UPLOAD_STYLES).freeze # momodo: default avatar/header
 
   has_attached_file :file, styles: ->(file) { STYLES[file.instance.var.to_sym] }, convert_options: { all: '-coalesce +profile "!icc,*" +set date:modify +set date:create +set date:timestamp' }, processors: [:lazy_thumbnail, :blurhash_transcoder, :type_corrector]
 
   validates_attachment_content_type :file, content_type: %r{\Aimage/.*\z}
+  validates_attachment_content_type :file, content_type: MomodoDefaultProfileImages::MIME_TYPES, message: :momodo_no_gif, add_validation_errors_to: :base, if: -> { MomodoDefaultProfileImages.upload_var?(var) } # momodo: no GIF for default avatar/header
   validates :file, presence: true
   validates :var, presence: true, uniqueness: true
 

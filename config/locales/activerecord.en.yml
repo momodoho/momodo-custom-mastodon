@@ -20,6 +20,7 @@ en:
           invalid: is not a valid domain name
       messages:
         invalid_domain_on_line: "%{value} is not a valid domain name"
+        momodo_no_gif: cannot be a GIF. Please upload a WEBP, PNG or JPG file
       models:
         account:
           attributes:

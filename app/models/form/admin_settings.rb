@@ -73,7 +73,7 @@ class Form::AdminSettings
     theme_color
     custom_robots
     override_robots
-  ) + BRAND_UPLOAD_KEYS + BRAND_COLOR_KEYS).freeze
+  ) + BRAND_UPLOAD_KEYS + BRAND_COLOR_KEYS + MomodoDefaultProfileImages::UPLOAD_KEYS).freeze
 
   INTEGER_KEYS = %i(
     media_cache_retention_period
@@ -106,7 +106,7 @@ class Form::AdminSettings
     mascot
     app_icon
     favicon
-  ) + BRAND_UPLOAD_KEYS).freeze
+  ) + BRAND_UPLOAD_KEYS + MomodoDefaultProfileImages::UPLOAD_KEYS).freeze
 
   DIGEST_KEYS = %i(
     custom_css

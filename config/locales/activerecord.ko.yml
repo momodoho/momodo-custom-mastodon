@@ -20,6 +20,7 @@ ko:
           invalid: 올바른 도메인 네임이 아닙니다
       messages:
         invalid_domain_on_line: "%{value} 는 올바른 도메인 네임이 아닙니다"
+        momodo_no_gif: GIF는 올릴 수 없습니다. WEBP, PNG 또는 JPG 파일을 올려주세요
       models:
         account:
           attributes:

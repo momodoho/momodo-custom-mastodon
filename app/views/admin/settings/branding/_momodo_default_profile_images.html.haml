@@ -1,0 +1,16 @@
+-# momodo: default avatar and default header (app/lib/momodo_default_profile_images.rb)
+- MomodoDefaultProfileImages::UPLOAD_KEYS.each do |key|
+  - upload = f.object.public_send(key)
+  .fields-row
+    .fields-row__column.fields-row__column-6.fields-group
+      = f.input key,
+                as: :file,
+                input_html: { accept: MomodoDefaultProfileImages::MIME_TYPES },
+                wrapper: :with_block_label
+
+    .fields-row__column.fields-row__column-6.fields-group
+      - if upload.persisted?
+        = image_tag upload.file.url(MomodoDefaultProfileImages::STYLE), class: "fields-group__thumbnail momodo-default-profile-image momodo-default-profile-image--#{key}", alt: ''
+        = link_to admin_site_upload_path(upload), data: { method: :delete }, class: 'link-button link-button--destructive' do
+          = material_symbol 'delete'
+          = t('admin.site_uploads.delete')

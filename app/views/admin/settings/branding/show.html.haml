@@ -73,6 +73,9 @@
           = material_symbol 'delete'
           = t('admin.site_uploads.delete')
 
+  -# momodo: default avatar/header
+  = render 'admin/settings/branding/momodo_default_profile_images', f: f
+
   .fields-group
     = f.input :landing_page,
               as: :radio_buttons,
