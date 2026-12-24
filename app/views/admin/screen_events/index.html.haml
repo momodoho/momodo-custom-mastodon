@@ -1,0 +1,35 @@
+- content_for :page_title do
+  = t('admin.screen_events.title')
+
+- content_for :heading_actions do
+  = link_to t('admin.screen_events.new'), new_admin_screen_event_path, class: 'button'
+
+%p.muted-hint= t('admin.screen_events.hint')
+
+%hr.spacer/
+
+- if @screen_events.empty?
+  .muted-hint.center-text
+    = t('admin.screen_events.empty')
+- else
+  .table-wrapper
+    %table.table
+      %thead
+        %tr
+          %th= t('admin.screen_events.image')
+          %th= t('admin.screen_events.acct')
+          %th= t('admin.screen_events.keyword')
+          %th= t('admin.screen_events.enabled')
+          %th
+      %tbody
+        - @screen_events.each do |event|
+          %tr
+            %td
+              = link_to event.image.url(:original), target: '_blank', rel: 'noopener' do
+                = image_tag event.image.url(:original), alt: '', height: 56
+            %td= "@#{event.account.acct}"
+            %td= event.keyword
+            %td= event.enabled? ? t('admin.screen_events.on') : t('admin.screen_events.off')
+            %td
+              = table_link_to 'edit', t('admin.screen_events.change'), edit_admin_screen_event_path(event)
+              = table_link_to 'delete', t('admin.screen_events.delete'), admin_screen_event_path(event), method: :delete, data: { confirm: t('admin.screen_events.delete_confirm') }

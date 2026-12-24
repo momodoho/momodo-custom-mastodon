@@ -1,0 +1,34 @@
+= render 'shared/error_messages', object: form.object
+
+.fields-group
+  = form.input :acct,
+               wrapper: :with_label,
+               label: t('admin.screen_events.acct'),
+               hint: t('admin.screen_events.acct_hint'),
+               required: true,
+               input_html: { autocomplete: 'off', spellcheck: false }
+
+.fields-group
+  = form.input :keyword,
+               wrapper: :with_label,
+               label: t('admin.screen_events.keyword'),
+               hint: t('admin.screen_events.keyword_hint'),
+               required: true,
+               input_html: { maxlength: ScreenEvent::KEYWORD_LIMIT }
+
+.fields-group
+  = form.input :image,
+               wrapper: :with_label,
+               label: t('admin.screen_events.image'),
+               hint: t('admin.screen_events.image_hint', size: number_to_human_size(ScreenEvent::LIMIT)),
+               required: form.object.new_record?,
+               input_html: { accept: ScreenEvent::IMAGE_MIME_TYPES }
+  - if form.object.image.present? && form.object.persisted?
+    %p= image_tag form.object.image.url(:original), alt: '', height: 140
+
+.fields-group
+  = form.input :enabled,
+               as: :boolean,
+               wrapper: :with_label,
+               label: t('admin.screen_events.enabled'),
+               hint: t('admin.screen_events.enabled_hint')

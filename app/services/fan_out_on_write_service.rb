@@ -21,6 +21,7 @@ class FanOutOnWriteService < BaseService
     fan_out_to_local_recipients!
     fan_out_to_public_recipients! if broadcastable?
     fan_out_to_public_streams! if broadcastable?
+    ScreenEventWorker.perform_async(@status.id) if !update? && ScreenEvent.trigger?(@status) # momodo: 화면 이벤트
   end
 
   private

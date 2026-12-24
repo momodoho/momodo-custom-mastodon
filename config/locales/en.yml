@@ -1124,6 +1124,29 @@ en:
       translation: Translation
       translations: Translations
       translations_explanation: You can optionally add translations for the rules. The default value will be shown if no translated version is available. Please always ensure any provided translation is in sync with the default value.
+    screen_events:
+      account_not_found: Account not found. Please check the username.
+      acct: Account
+      acct_hint: Use just the username for local accounts, or username@domain for remote ones.
+      change: Edit
+      delete: Delete
+      delete_confirm: Delete this screen event?
+      destroyed: Screen event deleted.
+      edit: Edit screen event
+      empty: No screen events yet.
+      enabled: Enabled
+      enabled_hint: When off, posts will not show the image.
+      hint: When the chosen account posts something containing the keyword, everyone watching the web timeline sees the image. The screen dims slightly, and the image goes away on tap or after 30 seconds. Direct messages and group messages do not trigger it.
+      image: Image
+      image_hint: PNG, JPG, GIF and similar, up to %{size}.
+      keyword: Keyword
+      keyword_hint: Shows the image when the post text or content warning contains this keyword. Case-insensitive.
+      new: Add screen event
+      'off': 'Off'
+      'on': 'On'
+      save: Save
+      saved: Screen event saved.
+      title: Screen events
     server_checks:
       categories:
         completed:

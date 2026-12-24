@@ -1,0 +1,8 @@
+- content_for :page_title do
+  = t('admin.screen_events.new')
+
+= simple_form_for [:admin, @screen_event] do |form|
+  = render 'form', form: form
+
+  .actions
+    = form.button :button, t('admin.screen_events.save'), type: :submit

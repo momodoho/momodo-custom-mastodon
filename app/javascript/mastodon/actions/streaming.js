@@ -2,6 +2,7 @@
 
 import { getLocale } from '../locales';
 import { connectStream } from '../stream';
+import { showScreenEvent } from '../utils/momodo_screen_event';
 
 import {
   fetchAnnouncements,
@@ -159,6 +160,11 @@ export const connectTimelineStream = (timelineId, channelName, params = {}, opti
           break;
         case 'announcement.delete':
           dispatch(deleteAnnouncement(data.payload));
+          break;
+        // momodo: 화면 이벤트 — show the stored image for a moment.
+        case 'screen_event':
+          // @ts-expect-error
+          showScreenEvent(JSON.parse(data.payload));
           break;
         }
       },

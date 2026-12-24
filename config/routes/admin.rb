@@ -136,6 +136,9 @@ namespace :admin do
     end
   end
 
+  # momodo: 화면 이벤트
+  resources :screen_events, except: [:show]
+
   # momodo: operator view of group-message rooms (members + remove) + CSV export
   resources :rooms, only: [:index, :show] do
     member do

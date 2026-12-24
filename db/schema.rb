@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1245,6 +1245,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
     t.index ["scheduled_at"], name: "index_scheduled_statuses_on_scheduled_at"
   end
 
+  create_table "screen_events", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.boolean "enabled", default: true, null: false
+    t.string "image_content_type"
+    t.string "image_file_name"
+    t.bigint "image_file_size"
+    t.datetime "image_updated_at"
+    t.string "keyword", default: "", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_screen_events_on_account_id"
+  end
+
   create_table "session_activations", force: :cascade do |t|
     t.bigint "access_token_id"
     t.datetime "created_at", precision: nil, null: false
@@ -1744,6 +1757,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
   add_foreign_key "rooms", "accounts", on_delete: :cascade
   add_foreign_key "rule_translations", "rules", on_delete: :cascade
   add_foreign_key "scheduled_statuses", "accounts", on_delete: :cascade
+  add_foreign_key "screen_events", "accounts", on_delete: :cascade
   add_foreign_key "session_activations", "oauth_access_tokens", column: "access_token_id", name: "fk_957e5bda89", on_delete: :cascade
   add_foreign_key "session_activations", "users", name: "fk_e5fda67334", on_delete: :cascade
   add_foreign_key "severed_relationships", "accounts", column: "local_account_id", on_delete: :cascade

@@ -1107,6 +1107,29 @@ ko:
       translation: 번역
       translations: 번역
       translations_explanation: 규칙에 대한 번역을 추가할 수 있습니다. 번역된 버전이 없다면 원문이 보여질 것입니다. 항상 원문과 번역본의 내용이 일치하는지 확인하세요.
+    screen_events:
+      account_not_found: 계정을 찾지 못했습니다. 아이디를 다시 확인해 주세요.
+      acct: 계정
+      acct_hint: 이 서버 계정은 아이디만, 다른 서버 계정은 아이디@도메인 꼴로 적어 주세요.
+      change: 수정
+      delete: 지우기
+      delete_confirm: 이 화면 이벤트를 지울까요?
+      destroyed: 화면 이벤트를 지웠습니다.
+      edit: 화면 이벤트 수정
+      empty: 등록한 화면 이벤트가 없습니다.
+      enabled: 사용
+      enabled_hint: 끄면 글을 올려도 그림이 뜨지 않습니다.
+      hint: 지정한 계정이 정해 둔 문구가 들어간 글을 올리면, 그때 웹에서 타임라인을 보고 있는 사람들 화면에 그림이 뜹니다. 화면은 살짝 어두워지고, 화면을 누르거나 30초가 지나면 사라집니다. 개인 멘션과 그룹 메시지로 올린 글에는 뜨지 않습니다.
+      image: 그림
+      image_hint: png, jpg, gif 등을 %{size}까지 올릴 수 있습니다.
+      keyword: 문구
+      keyword_hint: 글 본문이나 열람 주의 문구에 이 문구가 들어가면 그림이 뜹니다. 영문은 대소문자를 가리지 않습니다.
+      new: 화면 이벤트 추가
+      'off': 끔
+      'on': 켬
+      save: 저장
+      saved: 화면 이벤트를 저장했습니다.
+      title: 화면 이벤트
     server_checks:
       categories:
         completed:
