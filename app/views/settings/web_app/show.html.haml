@@ -45,7 +45,16 @@
 
   %p.flash-message.hidden#momodo-web-app-unsupported= t('web_app.push.unsupported')
   %p.flash-message.hidden#momodo-web-app-ios-install= t('web_app.push.ios_install')
-  %p.flash-message.alert.hidden#momodo-web-app-denied= t('web_app.push.denied')
+  -# Blocked permission: a page cannot reset it, so the steps for this device
+    are shown (script picks one) and the page re-checks by itself.
+  .momodo-web-app__denied.hidden#momodo-web-app-denied
+    %p.flash-message.alert= t('web_app.push.denied')
+    - %w(desktop android android_app ios).each do |platform|
+      %ol.momodo-web-app__denied-steps.hidden{ data: { platform: platform } }
+        %li= t("web_app.push.denied_help.#{platform}.step1")
+        %li= t("web_app.push.denied_help.#{platform}.step2")
+    .momodo-web-app__actions
+      %button.button.button-secondary#momodo-web-app-recheck{ type: 'button' }= t('web_app.push.denied_recheck')
   - if @server_key.blank?
     %p.flash-message.alert= t('web_app.push.no_server_key')
 

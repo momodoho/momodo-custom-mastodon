@@ -63,6 +63,7 @@ interface ComposerState {
   pendingFocus: PendingFocus | null;
   publishErrors: ComposerPublishError[];
   initialText: string;
+  momodoSide: boolean; // momodo: right-column composer on screen
 }
 
 const initialState: ComposerState = {
@@ -70,6 +71,7 @@ const initialState: ComposerState = {
   pendingFocus: null,
   publishErrors: [],
   initialText: '',
+  momodoSide: false,
 };
 
 const composerSlice = createSlice({
@@ -88,6 +90,10 @@ const composerSlice = createSlice({
     },
     hideComposer(state) {
       state.displayState = 'hidden';
+    },
+    // momodo: features/compose/momodo_side_composer.tsx
+    momodoSetSide(state, action: PayloadAction<boolean>) {
+      state.momodoSide = action.payload;
     },
     requestFocus(
       state,
@@ -147,6 +153,12 @@ const composerSlice = createSlice({
           REDRAFT,
         ].includes(action.type),
       (state) => {
+        // momodo: with the right-column composer on screen, replies, edits
+        // and mentions are written there instead of in the popup.
+        if (state.momodoSide && state.displayState === 'hidden') {
+          state.pendingFocus ??= { selection: null };
+          return;
+        }
         state.displayState = 'showing';
       },
     );
@@ -156,6 +168,7 @@ const composerSlice = createSlice({
 export const composer = composerSlice.reducer;
 
 export const {
+  momodoSetSide: momodoSetSideComposer,
   minimizeComposer,
   requestFocus: requestComposerFocus,
   clearPendingFocus: clearComposerFocusRequest,
@@ -250,7 +263,10 @@ export const openNewComposer = createAppThunk(
     const wasHidden = getState().composer.displayState === 'hidden';
 
     // Always show the composer if it is closed or minimized.
-    dispatch(composerSlice.actions.showComposer());
+    // momodo: unless the right-column composer takes it (momodo_side_composer.tsx).
+    if (!(wasHidden && getState().composer.momodoSide)) {
+      dispatch(composerSlice.actions.showComposer());
+    }
 
     const isChanged = selectComposerIsChanged(getState());
     // momodo: a plain "new post" then just moves that draft into the popup.

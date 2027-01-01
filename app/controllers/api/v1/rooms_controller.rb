@@ -62,7 +62,8 @@ class Api::V1::RoomsController < Api::BaseController
   # momodo: which of my rooms have messages I haven't seen (by token). Polled by
   # the web client (on load + every 5 minutes) to badge the "그룹 메시지" nav.
   def unread
-    render json: { room_ids: RoomMembership.unread_room_tokens_for(current_account) }
+    unread = RoomMembership.unread_latest_for(current_account)
+    render json: { room_ids: unread.pluck(:id), rooms: unread }
   end
 
   # momodo: I've seen everything in this room up to now.

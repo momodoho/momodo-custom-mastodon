@@ -8,6 +8,9 @@
 // unchanged; pressing it while a draft is here carries the draft into the
 // popup (see openNewComposer in reducers/slices/composer.ts).
 //
+// On wide screens the composer sits in the right column instead
+// (momodo_side_composer.tsx) and this box is not shown.
+//
 // The box can be folded into a one-line bar; the choice is kept per account
 // in the web settings (settings.composer.inlineCollapsed).
 //
@@ -63,7 +66,9 @@ export const HomeInlineComposer: React.FC = () => {
     dispatch(requestComposerFocus());
   }, [dispatch, setCollapsed]);
 
-  const isShown = signedIn && !isMobile && displayState === 'hidden';
+  const sideShown = useAppSelector((state) => state.composer.momodoSide);
+  const isShown =
+    signedIn && !isMobile && !sideShown && displayState === 'hidden';
 
   useConfirmBeforePageClose(isShown && isChanged);
 

@@ -3,12 +3,14 @@
 # momodo: "답장 안 한 메시지" — among the RECENT_LIMIT most recent statuses that
 # mention the current account (others' posts only), return the ones the account
 # has not handled yet. "Handled" = directly replied to, favourited, or boosted.
-# No pagination by design: the window is capped.
+# No pagination by design: the window is capped. ?limit= picks the window size
+# from ALLOWED_LIMITS (the page's dropdown); anything else falls back to 100.
 class Api::V1::UnrepliedMentionsController < Api::BaseController
   before_action -> { doorkeeper_authorize! :read, :'read:statuses' }
   before_action :require_user!
 
   RECENT_LIMIT = 100
+  ALLOWED_LIMITS = [50, 100, 200, 300].freeze
 
   def index
     @statuses = preload_collection(unreplied_statuses, Status)
@@ -17,12 +19,17 @@ class Api::V1::UnrepliedMentionsController < Api::BaseController
 
   private
 
+  def recent_limit
+    limit = params[:limit].to_i
+    ALLOWED_LIMITS.include?(limit) ? limit : RECENT_LIMIT
+  end
+
   def unreplied_statuses
     recent_ids = Mention.where(account: current_account, silent: false)
       .joins(:status)
       .where.not(statuses: { account_id: current_account.id })
       .order(status_id: :desc)
-      .limit(RECENT_LIMIT)
+      .limit(recent_limit)
       .pluck(:status_id)
 
     handled_ids  = current_account.statuses.where(in_reply_to_id: recent_ids).reorder(nil).distinct.pluck(:in_reply_to_id)

@@ -3,6 +3,7 @@ import { useCallback, useRef } from 'react';
 import classNames from 'classnames';
 
 import { ComposeButton } from '@/mastodon/features/compose/trigger';
+import { MomodoSideComposer } from '@/mastodon/features/compose/momodo_side_composer'; // momodo
 import { NavigationPanel } from '@/mastodon/features/navigation_panel';
 import { MobileNavigation } from '@/mastodon/features/navigation_panel/mobile_nav';
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
@@ -68,6 +69,7 @@ export const ColumnsArea: React.FC<{
         {isMobile ? <MobileNavigation /> : <ComposeButton />}
 
         <main className={classes.main}>{children}</main>
+        <MomodoSideComposer />{/* momodo */}
       </div>
     );
   }

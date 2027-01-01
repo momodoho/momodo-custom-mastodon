@@ -1,0 +1,77 @@
+// momodo: composer in the right column (momodo_side_composer.tsx).
+
+.root {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  max-height: 100dvh;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+}
+
+// The writing area starts about seven lines tall and grows with the text up
+// to the screen height; past that it scrolls inside, so the buttons stay in view.
+.box {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: var(--bw-default, 1px) solid var(--color-border-primary);
+  border-radius: 8px;
+  background: var(--color-bg-primary);
+  overflow: hidden;
+}
+
+.form {
+  flex: 0 1 auto;
+  min-height: 0;
+  background: transparent;
+  padding-block-start: var(--space-3);
+}
+
+.form :global(._feat_compose__textareaWrapper) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+}
+
+.form :global(._feat_compose__textarea) {
+  min-height: 7lh;
+}
+
+.form :global(._feat_compose__sensitive) {
+  background: transparent;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--bw-default, 1px) solid var(--color-border-primary);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.cancel {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text-primary);
+  }
+}

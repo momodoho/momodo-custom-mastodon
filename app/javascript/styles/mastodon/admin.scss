@@ -2671,6 +2671,13 @@ body.admin .md-spoiler {
     }
   }
 
+  &__denied-steps {
+    margin: 10px 0 0 20px;
+    list-style: decimal;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+
   &__status {
     margin: 12px 0;
     font-weight: 600;

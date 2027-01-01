@@ -38,6 +38,29 @@ class RoomMembership < ApplicationRecord
       .pluck('rooms.token')
   end
 
+  # momodo: same rooms as unread_room_tokens_for, plus the newest unread
+  # message id of each, so the one-minute poller can tell that something new
+  # came in since its last look (and the room title for its notice). The
+  # subquery is a top-1 walk of index_statuses_on_room_id_and_id per membership.
+  def self.unread_latest_for(account)
+    latest_sql = <<~SQL.squish
+      (SELECT s.id FROM statuses s
+        WHERE s.room_id = room_memberships.room_id
+          AND s.account_id <> #{connection.quote(account.id.to_i)}
+          AND s.deleted_at IS NULL
+        ORDER BY s.id DESC LIMIT 1)
+    SQL
+
+    joins(:room)
+      .where(account: account)
+      .pluck(Arel.sql('rooms.token'), Arel.sql('rooms.title'), Arel.sql('room_memberships.last_read_status_id'), Arel.sql(latest_sql))
+      .filter_map do |token, title, last_read_id, latest_id|
+        next if latest_id.nil? || latest_id <= last_read_id.to_i
+
+        { id: token, title: title, latest_id: latest_id.to_s }
+      end
+  end
+
   # Move the read marker up to the room's newest status. Only ever forward —
   # two tabs racing can't drag it back.
   def mark_read!

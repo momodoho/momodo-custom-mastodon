@@ -105,12 +105,16 @@ export const editRoomStatus = (status, text, spoilerText) => (dispatch) =>
 // features/rooms/components/unread_poller.jsx).
 export const fetchRoomsUnread = () => (dispatch) =>
   api().get('/api/v1/rooms/unread')
-    .then(({ data }) => dispatch({
-      type: ROOMS_UNREAD_SET,
-      // The room on screen is being read: an answer that left before it was
-      // marked read must not put its badge back.
-      ids: (data.room_ids || []).filter((id) => window.location.pathname !== `/rooms/${id}`),
-    }));
+    .then(({ data }) => {
+      dispatch({
+        type: ROOMS_UNREAD_SET,
+        // The room on screen is being read: an answer that left before it was
+        // marked read must not put its badge back.
+        ids: (data.room_ids || []).filter((id) => window.location.pathname !== `/rooms/${id}`),
+      });
+      // momodo: the poller compares data.rooms[].latest_id between checks
+      return data;
+    });
 
 // momodo: I've looked at this room. Clear its badge right away (optimistic) and
 // move the server-side read marker up to the newest message.

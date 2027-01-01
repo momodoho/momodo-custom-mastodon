@@ -1,0 +1,27 @@
+// momodo: see momodo_reply_more.tsx.
+
+.expanded.expanded {
+  // Doubled to win over .replyText whatever order the sheets load in.
+  display: block;
+  max-height: none;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+  overflow: visible;
+}
+
+.more {
+  grid-column: 2;
+  justify-self: start;
+  margin-block-start: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+  }
+}

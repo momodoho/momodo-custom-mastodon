@@ -1,0 +1,19 @@
+// momodo: range dropdown in the "unreplied messages" header (index.jsx).
+
+.range {
+  height: 30px;
+  margin-inline-end: var(--space-2);
+  padding: 0 var(--space-2);
+  border: var(--bw-default, 1px) solid var(--color-border-primary);
+  border-radius: 6px;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--outline-focus-default);
+    outline-offset: 1px;
+  }
+}

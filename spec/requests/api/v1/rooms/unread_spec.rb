@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 # momodo: group-message unread badge (GET /api/v1/rooms/unread, POST /api/v1/rooms/:id/read).
-# The web client polls `unread` on load and every 5 minutes, and calls `read`
+# The web client polls `unread` on load and every minute, and calls `read`
 # when a room is opened or a live message arrives while it is open.
 RSpec.describe 'Room unread badge' do
   let(:alice) { Fabricate(:user).account }
@@ -83,6 +83,17 @@ RSpec.describe 'Room unread badge' do
 
     mark_read(alice_token, other)
     expect(response).to have_http_status(403)
+  end
+
+  it 'gives the newest unread message of each room, so a new one can be told apart' do
+    first = post_in_room(bob)
+    get '/api/v1/rooms/unread', headers: { 'Authorization' => "Bearer #{alice_token.token}" }
+    expect(response.parsed_body[:rooms]).to eq [{ 'id' => room.token, 'title' => 'Test room', 'latest_id' => first.id.to_s }]
+
+    post_in_room(alice, 'mine')
+    second = post_in_room(bob, 'again')
+    get '/api/v1/rooms/unread', headers: { 'Authorization' => "Bearer #{alice_token.token}" }
+    expect(response.parsed_body[:rooms].sole[:latest_id]).to eq second.id.to_s
   end
 
   it 'requires a signed-in user' do

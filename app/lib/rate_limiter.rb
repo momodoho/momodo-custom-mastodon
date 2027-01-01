@@ -9,8 +9,10 @@ class RateLimiter
       period: 24.hours.freeze,
     }.freeze,
 
+    # momodo: 300 -> 900 (small closed server; people hit it mid-thread).
+    # Fixed 3-hour windows, reset at 0/3/6/.../21h UTC+9.
     statuses: {
-      limit: 300,
+      limit: 900,
       period: 3.hours.freeze,
     }.freeze,
 

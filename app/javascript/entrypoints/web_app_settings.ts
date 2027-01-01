@@ -159,6 +159,8 @@ const setupPush = (root: HTMLElement) => {
   const disableButton = $button('momodo-web-app-disable');
   const saveButton = $button('momodo-web-app-save');
   const testButton = $button('momodo-web-app-test');
+  const deniedPanel = $('momodo-web-app-denied');
+  const recheckButton = $button('momodo-web-app-recheck');
 
   const supported =
     'serviceWorker' in navigator &&
@@ -235,13 +237,38 @@ const setupPush = (root: HTMLElement) => {
     return { registration, subscription };
   };
 
+  // A blocked permission can't be reset from the page (only the browser or
+  // phone settings can), so show this device's steps for it. refresh() runs
+  // again when the permission changes or the page comes back into view, so the
+  // on button returns by itself once it is allowed.
+  const showDenied = () => {
+    const platform = isIOS()
+      ? 'ios'
+      : isAndroid()
+        ? isStandalone()
+          ? 'android_app'
+          : 'android'
+        : 'desktop';
+
+    deniedPanel
+      ?.querySelectorAll<HTMLElement>('.momodo-web-app__denied-steps')
+      .forEach((steps) => {
+        show(steps, steps.dataset.platform === platform);
+      });
+    show(deniedPanel);
+    show(enableButton, false);
+    show(disableButton, false);
+    show(options, false);
+    if (status) status.textContent = messages.status_off;
+  };
+
   const refresh = async () => {
     if (Notification.permission === 'denied') {
-      show($('momodo-web-app-denied'));
-      show(enableButton, false);
-      if (status) status.textContent = messages.status_off;
+      showDenied();
       return;
     }
+
+    show(deniedPanel, false);
 
     const { subscription } = await currentSubscription();
 
@@ -265,10 +292,13 @@ const setupPush = (root: HTMLElement) => {
       try {
         const permission = await Notification.requestPermission();
 
-        if (permission !== 'granted') {
-          say(messages.denied);
+        if (permission === 'denied') {
+          showDenied();
           return;
         }
+
+        // Closed the prompt without choosing: asking again works later.
+        if (permission !== 'granted') return;
 
         const { registration, subscription: old } = await currentSubscription();
         let subscription = old;
@@ -387,10 +417,34 @@ const setupPush = (root: HTMLElement) => {
     })();
   });
 
-  refresh().catch((error: unknown) => {
-    console.error(error);
-    render(null);
+  const recheck = () => {
+    refresh().catch((error: unknown) => {
+      console.error(error);
+      render(null);
+    });
+  };
+
+  recheckButton?.addEventListener('click', () => {
+    say('');
+    recheck();
   });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') recheck();
+  });
+
+  // Older Safari has no Permissions API; the visibility check covers it.
+  if ('permissions' in navigator) {
+    navigator.permissions
+      .query({ name: 'notifications' })
+      .then((permission) => {
+        permission.addEventListener('change', recheck);
+        return undefined;
+      })
+      .catch(() => undefined);
+  }
+
+  recheck();
 };
 
 ready(() => {
