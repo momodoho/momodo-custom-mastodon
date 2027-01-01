@@ -43,6 +43,14 @@ RSpec.describe Web::RoomMessagePushWorker do
       expect(described_class.jobs.size).to eq 1
     end
 
+    it 'leaves out members who turned push off for this room' do
+      bob_subscription
+      room.memberships.find_by(account: bob).update!(push_muted: true)
+
+      described_class.enqueue(post_in_room(alice))
+      expect(described_class.jobs).to be_empty
+    end
+
     it 'does nothing for posts outside rooms' do
       described_class.enqueue(Fabricate(:status, account: alice))
 
@@ -120,6 +128,14 @@ RSpec.describe Web::RoomMessagePushWorker do
       RoomMembership.where(room: room, account: bob).destroy_all
       described_class.new.perform(bob_subscription.id, status.id)
 
+      expect(sent).to be_empty
+    end
+
+    it 'skips a queued push when the member turned this room off meanwhile' do
+      status = post_in_room(alice)
+      room.memberships.find_by(account: bob).update!(push_muted: true)
+
+      described_class.new.perform(bob_subscription.id, status.id)
       expect(sent).to be_empty
     end
 

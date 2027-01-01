@@ -17,7 +17,7 @@ import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 
 import { selectComposePrivacy } from './selectors';
 
-// momodo: a post here is 전체 공개 (unlisted) or 개인 멘션 (direct), nothing
+// momodo: a post here is 전체 공개 (unlisted) or 비공개 멘션 (direct), nothing
 // else (the server enforces the same rule). Unlike upstream, a private
 // message can be switched back to 전체 공개 from the same menu.
 export const ComposeVisibility: React.FC<{ className?: string }> = ({

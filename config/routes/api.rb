@@ -256,6 +256,8 @@ namespace :api, format: false do
         post :join
         post :leave
         post :read # momodo: mark room read
+        post :mute_push # momodo: no push for this room (me only)
+        post :unmute_push
       end
       resource :accounts, only: [:show, :create, :destroy], module: :rooms
       resources :pins, only: [:index, :create, :destroy], module: :rooms # momodo: 그룹 공지

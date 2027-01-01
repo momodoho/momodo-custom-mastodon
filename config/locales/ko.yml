@@ -1079,9 +1079,9 @@ ko:
     rooms:
       cannot_remove_owner: 방장은 퇴장시킬 수 없습니다.
       created_at: 생성일
-      empty: 아직 생성된 그룹이 없습니다.
+      empty: 아직 생성된 DM방이 없습니다.
       export_csv: CSV 추출
-      hint: 이 서버의 모든 그룹 메시지(방) 목록입니다. 방을 누르면 멤버를 확인하고 관리할 수 있습니다.
+      hint: 이 서버의 모든 DM방 목록입니다. 방을 누르면 멤버를 확인하고 관리할 수 있습니다.
       member: 멤버
       member_removed: "%{acct} 님을 방에서 퇴장시켰습니다."
       members: 멤버
@@ -1093,7 +1093,7 @@ ko:
       role_member: 멤버
       role_owner: 방장
       show_hint: 이 방의 멤버 목록입니다. 멤버를 퇴장시키면 접근 권한이 사라지지만, 그가 이미 쓴 글은 방에 그대로 남습니다.
-      title: 그룹 메시지
+      title: DM
     rules:
       add_new: 규칙 추가
       add_translation: 번역 추가
@@ -1119,7 +1119,7 @@ ko:
       empty: 등록한 화면 이벤트가 없습니다.
       enabled: 사용
       enabled_hint: 끄면 글을 올려도 그림이 뜨지 않습니다.
-      hint: 지정한 계정이 정해 둔 문구가 들어간 글을 올리면, 그때 웹에서 타임라인을 보고 있는 사람들 화면에 그림이 뜹니다. 화면은 살짝 어두워지고, 화면을 누르거나 30초가 지나면 사라집니다. 개인 멘션과 그룹 메시지로 올린 글에는 뜨지 않습니다.
+      hint: 지정한 계정이 정해 둔 문구가 들어간 글을 올리면, 그때 웹에서 타임라인을 보고 있는 사람들 화면에 그림이 뜹니다. 화면은 살짝 어두워지고, 화면을 누르거나 30초가 지나면 사라집니다. 비공개 멘션과 DM으로 올린 글에는 뜨지 않습니다.
       image: 그림
       image_hint: png, jpg, gif 등을 %{size}까지 올릴 수 있습니다.
       keyword: 문구
@@ -1390,8 +1390,8 @@ ko:
       contents: 내용
       deleted: 삭제됨
       dm_filter:
-        direct: 다이렉트 메시지(DM)
-        not_direct: DM 제외
+        direct: 비공개 멘션
+        not_direct: 비공개 멘션 제외
         title: 메시지 유형
       favourites: 좋아요
       history: 버전 이력
@@ -2358,7 +2358,7 @@ ko:
       invalid_rules: 올바른 규칙을 포함하지 않습니다
   rooms:
     errors:
-      images_only: 그룹 메시지에는 이미지만 첨부할 수 있습니다.
+      images_only: DM에는 이미지만 첨부할 수 있습니다.
       no_scheduling: 방 글은 예약할 수 없습니다.
       not_a_member: 이 방의 멤버가 아닙니다.
     pins:
@@ -2483,7 +2483,7 @@ ko:
     errors:
       in_reply_not_found: 답장하려는 게시물이 존재하지 않습니다.
       quoted_status_not_found: 인용하려는 게시물이 존재하지 않습니다.
-      quoted_user_not_mentioned: 개인 멘션에서 다른 사람의 게시물을 인용할 수 없습니다.
+      quoted_user_not_mentioned: 비공개 멘션에서 다른 사람의 게시물을 인용할 수 없습니다.
     over_character_limit: 최대 %{max}자까지 입력할 수 있습니다
     pin_errors:
       direct: 멘션된 사용자들에게만 보이는 게시물은 고정될 수 없습니다
@@ -2501,7 +2501,7 @@ ko:
     quote_post_author: 인용된 %{acct} 님의 게시물
     title: '%{name}: "%{quote}"'
     visibilities:
-      direct: 개인 멘션
+      direct: 비공개 멘션
       private: 팔로워만
       public: 공개
       public_long: 마스토돈 내외 모두
@@ -2516,8 +2516,8 @@ ko:
     ignore_reblogs: 부스트 무시
     interaction_exceptions: 상호작용에 기반한 예외들
     interaction_exceptions_explanation: 잠깐동안 즐겨찾기나 부스트 임계값을 넘긴 경우 나중에 값이 감소하더라도 게시물이 남아있을 수 있습니다.
-    keep_direct: 다이렉트 메시지 유지
-    keep_direct_hint: 다이렉트 메시지를 삭제하지 않습니다
+    keep_direct: 비공개 멘션 유지
+    keep_direct_hint: 비공개 멘션을 삭제하지 않습니다
     keep_media: 미디어가 있는 게시물 유지
     keep_media_hint: 미디어가 첨부된 게시물을 삭제하지 않습니다
     keep_pinned: 고정된 게시물 유지
@@ -2813,7 +2813,7 @@ ko:
         poll: 투표 종료
         quote: 인용
         reblog: 부스트
-        room_message: 그룹 메시지
+        room_message: DM
         status: 알림 켠 계정의 새 글
         update: 부스트한 글의 수정
       types_title: 알림 종류

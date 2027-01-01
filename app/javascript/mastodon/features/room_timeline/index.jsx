@@ -9,6 +9,8 @@ import { Link, withRouter } from 'react-router-dom';
 import ImmutablePropTypes from 'react-immutable-proptypes';
 import { connect } from 'react-redux';
 
+import { BellIcon, BellSlashIcon } from '@phosphor-icons/react';
+
 import { injectIntl } from '@/mastodon/components/intl';
 import ArrowBackIcon from '@/material-icons/400-24px/arrow_back.svg?react';
 import CampaignIcon from '@/material-icons/400-24px/campaign.svg?react';
@@ -16,8 +18,9 @@ import EditIcon from '@/material-icons/400-24px/edit.svg?react';
 import GroupsIcon from '@/material-icons/400-24px/groups.svg?react';
 import LogoutIcon from '@/material-icons/400-24px/logout.svg?react';
 import PersonAddIcon from '@/material-icons/400-24px/person_add.svg?react';
+import { showAlert } from 'mastodon/actions/alerts';
 import { openModal } from 'mastodon/actions/modal';
-import { catchUpRoomTimeline, fetchRoom, fetchRoomPins, fetchRooms, leaveRoom, destroyRoom, markRoomRead } from 'mastodon/actions/rooms';
+import { catchUpRoomTimeline, fetchRoom, fetchRoomPins, fetchRooms, leaveRoom, destroyRoom, markRoomRead, setRoomPushMuted } from 'mastodon/actions/rooms';
 import { Icon } from 'mastodon/components/icon';
 import { connectRoomStream } from 'mastodon/actions/streaming';
 import { expandRoomTimeline } from 'mastodon/actions/timelines';
@@ -46,6 +49,10 @@ const messages = defineMessages({
   destroy: { id: 'rooms.destroy.action', defaultMessage: 'Leave and delete room' },
   pins: { id: 'rooms.pins.title', defaultMessage: 'Group notices' },
   rename: { id: 'rooms.rename.title', defaultMessage: 'Rename room' },
+  pushMute: { id: 'rooms.push.mute', defaultMessage: 'Turn off push notifications for this room' },
+  pushUnmute: { id: 'rooms.push.unmute', defaultMessage: 'Turn on push notifications for this room' },
+  pushMuted: { id: 'rooms.push.muted', defaultMessage: 'Push notifications for this room are off on all your devices.' },
+  pushUnmuted: { id: 'rooms.push.unmuted', defaultMessage: 'Push notifications for this room are on again.' },
 });
 
 const mapStateToProps = (state, props) => ({
@@ -90,6 +97,17 @@ class RoomTimeline extends PureComponent {
   };
 
   // momodo: 그룹 공지 popup
+  // momodo: per-room push switch (app push only; badge and in-page notice stay)
+  handleTogglePush = () => {
+    const { dispatch, room } = this.props;
+    const { id } = this.props.params;
+    const muted = !room.get('push_muted');
+
+    dispatch(setRoomPushMuted(id, muted))
+      .then(() => dispatch(showAlert({ message: muted ? messages.pushMuted : messages.pushUnmuted })))
+      .catch(() => undefined);
+  };
+
   handleShowPins = () => {
     const { dispatch } = this.props;
     const { id } = this.props.params;
@@ -304,6 +322,18 @@ class RoomTimeline extends PureComponent {
                   onClick={this.handleShowPins}
                 >
                   <Icon id='bullhorn' icon={CampaignIcon} />
+                </button>
+              )}
+              {isMember && (
+                <button
+                  type='button'
+                  className={`room-pane__action${room.get('push_muted') ? ' room-pane__action--muted' : ''}`}
+                  title={intl.formatMessage(room.get('push_muted') ? messages.pushUnmute : messages.pushMute)}
+                  aria-label={intl.formatMessage(room.get('push_muted') ? messages.pushUnmute : messages.pushMute)}
+                  aria-pressed={!!room.get('push_muted')}
+                  onClick={this.handleTogglePush}
+                >
+                  <Icon id={room.get('push_muted') ? 'bell-slash' : 'bell'} icon={room.get('push_muted') ? BellSlashIcon : BellIcon} />
                 </button>
               )}
               {isOwner && (

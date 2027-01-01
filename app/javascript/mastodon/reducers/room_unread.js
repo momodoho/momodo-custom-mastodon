@@ -8,7 +8,7 @@ import {
 } from '../actions/rooms';
 
 // momodo: tokens of the rooms with messages I haven't seen yet. Drives the
-// badge on the "그룹 메시지" nav item and mobile tab, and
+// badge on the "DM" nav item and mobile tab, and
 // the bold rows in the room list.
 export default function roomUnread(state = ImmutableSet(), action) {
   switch (action.type) {

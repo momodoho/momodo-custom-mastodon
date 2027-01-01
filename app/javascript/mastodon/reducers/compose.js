@@ -323,7 +323,7 @@ const insertMarkdown = (state, start, end, prefix, suffix) => {
   });
 };
 
-// momodo: a new post is 전체 공개 (unlisted) or 개인 멘션 (direct) — nothing
+// momodo: a new post is 전체 공개 (unlisted) or 비공개 멘션 (direct) — nothing
 // else. Replying to / redrafting an old followers-only (or public) post must
 // not carry that visibility over. The server enforces the same rule.
 const allowedPrivacy = (visibility) => (visibility === 'direct' ? 'direct' : 'unlisted');

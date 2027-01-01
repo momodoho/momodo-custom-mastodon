@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1191,6 +1191,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
     t.bigint "last_read_status_id"
     t.bigint "room_id", null: false
     t.datetime "updated_at", null: false
+    t.boolean "push_muted", default: false, null: false
     t.index ["account_id"], name: "index_room_memberships_on_account_id"
     t.index ["room_id", "account_id"], name: "index_room_memberships_on_room_id_and_account_id", unique: true
     t.index ["room_id"], name: "index_room_memberships_on_room_id"

@@ -8520,6 +8520,11 @@ noscript {
       color: #f4212e;
       background: rgba(244, 33, 46, 12%);
     }
+
+    // momodo: push turned off for this room
+    &--muted {
+      color: var(--color-text-tertiary);
+    }
   }
 }
 

@@ -55,6 +55,12 @@ export const createRoom = title => (dispatch) =>
   api().post('/api/v1/rooms', { title })
     .then(({ data }) => { dispatch(roomFetchSuccess(data)); return data; });
 
+// momodo: turn web push for this room off / on, for me only (all my devices).
+export const setRoomPushMuted = (id, muted) => (dispatch) =>
+  api().post(`/api/v1/rooms/${id}/${muted ? 'mute_push' : 'unmute_push'}`)
+    .then(({ data }) => { dispatch(roomFetchSuccess(data)); return data; })
+    .catch((error) => { dispatch(showAlertForError(error)); throw error; });
+
 export const leaveRoom = id => (dispatch) =>
   api().post(`/api/v1/rooms/${id}/leave`).then(({ data }) => { dispatch(roomFetchSuccess(data)); return data; });
 

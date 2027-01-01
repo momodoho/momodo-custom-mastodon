@@ -20,7 +20,7 @@ module Status::Visibility
 
   class_methods do
     # momodo: closed community — the only default you can pick is 전체 공개
-    # (unlisted). Fediverse-public and followers-only are gone; 개인 멘션 (direct)
+    # (unlisted). Fediverse-public and followers-only are gone; 비공개 멘션 (direct)
     # is chosen per post, never as a default.
     def selectable_visibilities
       visibilities.keys - %w(direct limited public private)

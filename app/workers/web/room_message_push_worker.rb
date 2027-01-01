@@ -20,7 +20,7 @@ class Web::RoomMessagePushWorker < Web::PushNotificationWorker
   def self.enqueue(status)
     return if status.room_id.nil?
 
-    member_ids = RoomMembership.where(room_id: status.room_id).where.not(account_id: status.account_id).select(:account_id)
+    member_ids = RoomMembership.where(room_id: status.room_id, push_muted: false).where.not(account_id: status.account_id).select(:account_id)
     subscriptions = ::Web::PushSubscription.joins(:user).where(users: { account_id: member_ids })
 
     ids = subscriptions.select(&:pushable_room_message?).map(&:id)
@@ -59,6 +59,7 @@ class Web::RoomMessagePushWorker < Web::PushNotificationWorker
       @subscription.pushable_room_message? &&
       @status.account_id != @recipient.id &&
       room.member?(@recipient) &&
+      !room.memberships.exists?(account: @recipient, push_muted: true) && # momodo: turned off for this room
       !@recipient.blocking?(@status.account) &&
       !@recipient.muting?(@status.account)
   end

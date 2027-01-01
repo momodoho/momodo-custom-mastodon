@@ -60,7 +60,8 @@ class Api::V1::RoomsController < Api::BaseController
   end
 
   # momodo: which of my rooms have messages I haven't seen (by token). Polled by
-  # the web client (on load + every 5 minutes) to badge the "그룹 메시지" nav.
+  # the web client (on load + every minute) to badge the "DM" nav and
+  # to tell when a new message came in (rooms[].latest_id).
   def unread
     unread = RoomMembership.unread_latest_for(current_account)
     render json: { room_ids: unread.pluck(:id), rooms: unread }
@@ -75,6 +76,16 @@ class Api::V1::RoomsController < Api::BaseController
     render_empty
   end
 
+  # momodo: stop / resume web push for this room, for me only (every device of
+  # this account). The badge and the in-page notice still work.
+  def mute_push
+    set_push_muted!(true)
+  end
+
+  def unmute_push
+    set_push_muted!(false)
+  end
+
   # Explicit "blow up the room" for clients that want to say so out loud.
   # Same effect as the owner leaving.
   def destroy
@@ -83,6 +94,14 @@ class Api::V1::RoomsController < Api::BaseController
   end
 
   private
+
+  def set_push_muted!(muted)
+    membership = @room.memberships.find_by(account: current_account)
+    raise Mastodon::NotPermittedError if membership.nil?
+
+    membership.update!(push_muted: muted)
+    render json: @room, serializer: REST::RoomSerializer
+  end
 
   def destroy_room!
     DestroyRoomService.new.call(@room)

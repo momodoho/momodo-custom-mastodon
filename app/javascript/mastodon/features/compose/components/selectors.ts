@@ -17,7 +17,7 @@ export const selectComposePrivacy = createAppSelector(
     (state) => state.compose.get('privacy') as StatusVisibility | null,
     (state) => state.compose.get('default_privacy') as StatusVisibility,
   ],
-  // momodo: only 전체 공개 (unlisted) or 개인 멘션 (direct); an editing post
+  // momodo: only 전체 공개 (unlisted) or 비공개 멘션 (direct); an editing post
   // keeps whatever it was published with.
   (privacy, defaultPrivacy) => {
     const value = privacy ?? defaultPrivacy;

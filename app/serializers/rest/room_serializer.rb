@@ -4,7 +4,7 @@ class REST::RoomSerializer < ActiveModel::Serializer
   include RoutingHelper
 
   attributes :id, :title, :join_policy, :members_count, :owner, :member, :account_id,
-             :last_message, :members_preview
+             :last_message, :members_preview, :push_muted
 
   MEMBERS_PREVIEW_LIMIT = 4
 
@@ -31,6 +31,13 @@ class REST::RoomSerializer < ActiveModel::Serializer
 
   def member
     current_user.present? && object.member?(current_user.account)
+  end
+
+  # momodo: did I turn off web push for this room (per member, all devices)
+  def push_muted
+    return false if current_user.nil?
+
+    object.memberships.find { |m| m.account_id == current_user.account_id }&.push_muted || false
   end
 
   # momodo: Twitter-DM-style room list needs a snippet of the newest message.
