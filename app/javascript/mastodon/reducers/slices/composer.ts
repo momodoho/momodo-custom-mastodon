@@ -283,7 +283,11 @@ export const openNewComposer = createAppThunk(
 
     // Always show the composer if it is closed or minimized.
     // momodo: unless the right-column composer takes it (momodo_side_composer.tsx).
-    if (!(wasHidden && getState().composer.momodoSide)) {
+    // The "새 게시물" buttons (type 'post') still open the popup, as in 5.0;
+    // the n hotkey, messages and loaded drafts go to the right column.
+    if (
+      !(wasHidden && getState().composer.momodoSide && payload.type !== 'post')
+    ) {
       dispatch(composerSlice.actions.showComposer());
     }
 
