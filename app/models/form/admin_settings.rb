@@ -13,16 +13,22 @@ class Form::AdminSettings
 
   # momodo: admin-configurable brand colors, same axes as the uploads above.
   # `brand` = primary button/accent background, `brand_text` = the text drawn on
-  # it, `link` = mentions / hashtags / links. Blank keeps the theme's own color.
-  BRAND_COLOR_SLOTS = %w(brand brand_text link).freeze
+  # it, `link` = mentions / hashtags / links, `compose_button(_text)` = the
+  # "새 게시물" button, `panel` = the timeline column (its see-through level is
+  # kept), `border` = every divider line. Blank keeps the theme's own color.
+  BRAND_COLOR_SLOTS = %w(brand brand_text link compose_button compose_button_text panel border).freeze
   BRAND_COLOR_KEYS = BRAND_COLOR_SLOTS.product(%w(default birdui), %w(light dark)).map do |slot, theme, scheme|
     :"color_#{slot}_#{theme}_#{scheme}"
   end.freeze
 
   # Only used to seed the color picker widget when a slot is blank.
   BRAND_COLOR_DEFAULTS = {
-    'default' => { 'brand' => '#6364ff', 'brand_text' => '#ffffff', 'link' => '#6364ff' },
-    'birdui' => { 'brand' => '#1d9bf0', 'brand_text' => '#ffffff', 'link' => '#1d9bf0' },
+    'default' => { 'brand' => '#6364ff', 'brand_text' => '#ffffff', 'link' => '#6364ff',
+                   'compose_button' => '#6364ff', 'compose_button_text' => '#ffffff', 'panel' => '#ffffff',
+                   'border' => '#d9d7e4' },
+    'birdui' => { 'brand' => '#1d9bf0', 'brand_text' => '#ffffff', 'link' => '#1d9bf0',
+                  'compose_button' => '#e8e8ff', 'compose_button_text' => '#1d9bf0', 'panel' => '#ffffff',
+                  'border' => '#e6e1ed' },
   }.freeze
 
   KEYS = (%i(

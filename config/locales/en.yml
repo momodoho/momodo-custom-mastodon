@@ -1272,15 +1272,23 @@ en:
       appearance:
         app_bg_dark: App/timeline background (dark)
         app_bg_light: App/timeline background (light)
+        brand_color_border: Divider line color
+        brand_color_border_hint: Color of every divider line, such as the column edges, the header underline, the lines between posts and the composer box outline.
         brand_color_brand: Button / accent color
         brand_color_brand_hint: 'Background of primary buttons such as Post. e.g. #6364ff'
         brand_color_brand_text: Button text color
         brand_color_brand_text_hint: 'Text drawn on those buttons — keep it readable against the button color. e.g. #ffffff'
         brand_color_clear: Default
+        brand_color_compose_button: New post button color
+        brand_color_compose_button_hint: Background of the New post button in the menu. On hover it turns to the button / accent color.
+        brand_color_compose_button_text: New post button text color
+        brand_color_compose_button_text_hint: Text and icon color of the New post button.
         brand_color_link: Mention / link color
         brand_color_link_hint: 'Color of @mentions, #hashtags and links in posts. e.g. #1d9bf0'
+        brand_color_panel: Timeline column background
+        brand_color_panel_hint: Background of the middle timeline column. With an app background image, the column stays as see-through as it is and only its color changes.
         brand_colors: Button & text colors
-        brand_colors_hint: Set the color of buttons and of special text such as mentions and hashtags, separately for light and dark. Leave a field empty to keep the theme's own color.
+        brand_colors_hint: Set the color of buttons, of special text such as mentions and hashtags, and of the timeline column and divider lines, separately for light and dark. Leave a field empty to keep the theme's own color.
         brand_scheme_dark: Dark mode
         brand_scheme_light: Light mode
         brand_theme_birdui: Twitter theme

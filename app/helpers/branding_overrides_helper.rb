@@ -50,8 +50,12 @@ module BrandingOverridesHelper
     brand = brand_color(:brand, scheme)
     brand_text = brand_color(:brand_text, scheme)
     link = brand_color(:link, scheme)
+    compose_button = brand_color(:compose_button, scheme)
+    compose_button_text = brand_color(:compose_button_text, scheme)
+    panel = brand_color(:panel, scheme)
+    border = brand_color(:border, scheme)
 
-    return if brand.blank? && brand_text.blank? && link.blank?
+    return if [brand, brand_text, link, compose_button, compose_button_text, panel, border].all?(&:blank?)
 
     declarations = +''
 
@@ -83,14 +87,66 @@ module BrandingOverridesHelper
       CSS
     end
 
-    css = <<~CSS
-      [data-color-scheme='#{scheme}'] {
+    # Divider lines. 5.0 draws the column and column-header edges with
+    # --color-border-column (stock indigo at 15%, the faint blue line next to
+    # the menu), everything else with --color-border-primary; Bird UI reads
+    # --color-border.
+    if border.present?
+      declarations << <<~CSS
+        --color-border-primary: #{border} !important;
+        --color-border-column: #{border} !important;
+        --color-border: #{border} !important;
+      CSS
+    end
+
+    css = +''
+    if declarations.present?
+      css << <<~CSS
+        [data-color-scheme='#{scheme}'] {
+          #{declarations}
+        }
+      CSS
+    end
+
+    css << link_color_rules(scheme, link) if link.present?
+    css << compose_button_rules(scheme, compose_button, compose_button_text) if compose_button.present? || compose_button_text.present?
+    css << panel_rules(scheme, panel) if panel.present?
+    css
+  end
+
+  # The "새 게시물" button: the nav pill, the pen in the collapsed nav and the
+  # mobile floating button. Bird UI paints the pill with --color-bg-brand-soft
+  # (stock indigo at 15%), which the brand slot above never reached. Only the
+  # resting look changes; hover/focus keep the theme's accent highlight.
+  def compose_button_rules(scheme, background, text)
+    prefix = "[data-color-scheme='#{scheme}']"
+    selectors = [
+      '._feat_navigation_panel_header__newPostButton._comp_button__base',
+      '._feat_navigation_panel_collapsed__root ._comp_button__accent._comp_button__solid',
+      '._feat_compose_trigger__buttonWrapper ._comp_button__accent._comp_button__solid',
+    ].map { |selector| "#{prefix} #{selector}:not(:hover):not(:focus-visible)" }.join(",\n")
+
+    declarations = +''
+    declarations << "--bg: #{background} !important;\nbackground-color: #{background} !important;\n" if background.present?
+    declarations << "--fg: #{text} !important;\ncolor: #{text} !important;\n" if text.present?
+
+    <<~CSS
+      #{selectors} {
         #{declarations}
       }
     CSS
+  end
 
-    css << link_color_rules(scheme, link) if link.present?
-    css
+  # The timeline column. Its surfaces are painted with --color-bg-primary, and
+  # with an app background the column itself is that color at 70%
+  # (timeline_opacity_rules), so swapping the variable on the column recolors
+  # it and keeps the see-through level as it is.
+  def panel_rules(scheme, panel)
+    <<~CSS
+      [data-color-scheme='#{scheme}'] ._comp_columns_area__main {
+        --color-bg-primary: #{panel} !important;
+      }
+    CSS
   end
 
   # Bird UI paints every link inside a post with --color-accent, i.e. the same

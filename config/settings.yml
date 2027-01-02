@@ -58,6 +58,22 @@ defaults: &defaults
   color_link_default_dark: ''
   color_link_birdui_light: ''
   color_link_birdui_dark: ''
+  color_compose_button_default_light: ''
+  color_compose_button_default_dark: ''
+  color_compose_button_birdui_light: ''
+  color_compose_button_birdui_dark: ''
+  color_compose_button_text_default_light: ''
+  color_compose_button_text_default_dark: ''
+  color_compose_button_text_birdui_light: ''
+  color_compose_button_text_birdui_dark: ''
+  color_panel_default_light: ''
+  color_panel_default_dark: ''
+  color_panel_birdui_light: ''
+  color_panel_birdui_dark: ''
+  color_border_default_light: ''
+  color_border_default_dark: ''
+  color_border_birdui_light: ''
+  color_border_birdui_dark: ''
 
 development:
   <<: *defaults
