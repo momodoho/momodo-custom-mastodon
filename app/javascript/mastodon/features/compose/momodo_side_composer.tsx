@@ -13,8 +13,12 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
+import { Avatar } from '@/mastodon/components/avatar';
+import { DisplayName } from '@/mastodon/components/display_name';
+import { useAccount } from '@/mastodon/hooks/useAccount';
+import { useCurrentAccountId } from '@/mastodon/hooks/useAccountId';
 import { useConfirmBeforePageClose } from '@/mastodon/hooks/useConfirmBeforePageClose';
 import { useIdentity } from '@/mastodon/identity_context';
 import {
@@ -33,6 +37,29 @@ const WIDE_QUERY = '(min-width: 1280px)';
 // Group chat (rooms) has its own message box, so the panel steps aside there
 // and comes back as soon as you leave.
 const HIDDEN_PATHS = /^\/rooms(\/|$)/;
+
+// Who is writing, like the 4.x navigation bar above the composer.
+const MomodoSideProfile: React.FC = () => {
+  const account = useAccount(useCurrentAccountId());
+
+  if (!account) {
+    return null;
+  }
+
+  return (
+    <Link to={`/@${account.acct}`} className={classes.profile}>
+      <Avatar account={account} size={46} />
+      <span className={classes.profileNames}>
+        <DisplayName
+          account={account}
+          variant='simple'
+          className={classes.profileName}
+        />
+        <span className={classes.profileAcct}>@{account.acct}</span>
+      </span>
+    </Link>
+  );
+};
 
 const subscribe = (callback: () => void) => {
   const watcher = window.matchMedia(WIDE_QUERY);
@@ -78,6 +105,7 @@ export const MomodoSideComposer: React.FC = () => {
 
   return (
     <aside className={classes.root}>
+      <MomodoSideProfile />
       {active && (
         <div className={classes.box}>
           {(replying || editing) && (

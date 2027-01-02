@@ -2,13 +2,12 @@ import { useCallback, useRef } from 'react';
 
 import { defineMessages, useIntl } from 'react-intl';
 
-import { EyeSlashIcon, PlusIcon } from '@phosphor-icons/react';
+import { EyeSlashIcon } from '@phosphor-icons/react';
 
 import { changeComposeSpoilerText } from '@/mastodon/actions/compose';
 import { TextInput } from '@/mastodon/components/form_fields';
 import { normalizeKey } from '@/mastodon/components/hotkeys/utils';
 import { Icon } from '@/mastodon/components/icon';
-import { useToggle } from '@/mastodon/hooks/useToggle';
 import {
   clearComposerErrors,
   requestComposerFocus,
@@ -18,6 +17,11 @@ import { isKeyComposing } from '@/mastodon/utils/events';
 
 import classes from '../styles.module.scss';
 
+import {
+  MOMODO_CW_INPUT_ATTR,
+  useMomodoCwShown,
+} from './momodo_cw_toggle'; // momodo
+import momodoClasses from './momodo_cw_toggle.module.scss'; // momodo
 import { selectComposeSensitive } from './selectors';
 
 const messages = defineMessages({
@@ -31,10 +35,30 @@ const messages = defineMessages({
   },
 });
 
+// momodo: the field only shows after the content warning button is pressed.
+// It stays mounted and folds away (inert while closed) so opening and closing
+// can slide instead of jumping the text box.
 export const ComposeSensitiveField: React.FC<
   React.ComponentPropsWithoutRef<'input'>
 > = (props) => {
-  const { sensitive, sensitiveText } = useAppSelector(selectComposeSensitive);
+  const shown = useMomodoCwShown();
+  return (
+    <div
+      className={momodoClasses.collapse}
+      data-open={shown}
+      inert={!shown}
+    >
+      <div className={momodoClasses.collapseInner}>
+        <MomodoSensitiveField {...props} />
+      </div>
+    </div>
+  );
+};
+
+const MomodoSensitiveField: React.FC<
+  React.ComponentPropsWithoutRef<'input'>
+> = (props) => {
+  const { sensitiveText } = useAppSelector(selectComposeSensitive);
 
   const intl = useIntl();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -77,7 +101,6 @@ export const ComposeSensitiveField: React.FC<
     inputRef.current?.focus();
   }, []);
 
-  const [focused, { onTrue: onFocus, onFalse: onBlur }] = useToggle();
 
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
@@ -86,16 +109,16 @@ export const ComposeSensitiveField: React.FC<
       data-contents={!!sensitiveText}
       onClick={onWrapperClick}
     >
-      <Icon icon={focused || sensitive ? EyeSlashIcon : PlusIcon} />
+      {/* momodo: only shown once asked for, so no "+ add" look */}
+      <Icon icon={EyeSlashIcon} />
       <TextInput
         {...props}
         ref={inputRef}
+        {...{ [MOMODO_CW_INPUT_ATTR]: true }}
         aria-required='true'
         value={sensitiveText}
         onChange={onChange}
         onKeyDown={onKeyDown}
-        onFocus={onFocus}
-        onBlur={onBlur}
         className={classes.sensitive}
         placeholder={intl.formatMessage(messages.placeholder)}
       />

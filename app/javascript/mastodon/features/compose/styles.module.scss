@@ -179,12 +179,20 @@
   }
 }
 
-.sensitive {
+// momodo: doubled so it beats the TextInput module (inner focus ring, border);
+// the wrapper already draws the focus ring, and Bird UI's
+// `:root .layout-single-column input:focus-visible` needs one more class.
+.sensitive.sensitive {
   flex-grow: 1;
   outline: none;
   border: 0;
   padding: 0;
   border-radius: 0;
+  background: transparent;
+
+  .sensitiveWrapper > &:focus-visible {
+    outline: none;
+  }
 }
 
 .sensitive,

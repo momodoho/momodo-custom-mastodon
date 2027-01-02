@@ -521,6 +521,8 @@
   "compose.message.published.body": "비공개 멘션을 보냈습니다",
   "compose.message.saved.body": "비공개 멘션을 저장했습니다",
   "compose.minimize": "편집기 최소화",
+  "compose.momodo_cw.add": "내용 경고 추가",
+  "compose.momodo_cw.remove": "내용 경고 없애기",
   "compose.momodo_inline.collapse": "글쓰기 칸 접기",
   "compose.momodo_inline.expand": "글쓰기 칸 펴기",
   "compose.momodo_reply.less": "접기",

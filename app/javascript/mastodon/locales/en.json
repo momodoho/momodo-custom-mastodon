@@ -521,6 +521,8 @@
   "compose.message.published.body": "Message sent",
   "compose.message.saved.body": "Message saved",
   "compose.minimize": "Minimize composer",
+  "compose.momodo_cw.add": "Add content warning",
+  "compose.momodo_cw.remove": "Remove content warning",
   "compose.momodo_inline.collapse": "Fold the composer",
   "compose.momodo_inline.expand": "Unfold the composer",
   "compose.momodo_reply.less": "Show less",

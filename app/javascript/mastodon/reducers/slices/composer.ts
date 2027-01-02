@@ -11,7 +11,9 @@ import {
   COMPOSE_FOCUS,
   COMPOSE_MENTION,
   COMPOSE_REPLY,
+  COMPOSE_RESET,
   COMPOSE_SET_STATUS,
+  COMPOSE_SUBMIT_SUCCESS,
   COMPOSE_UPLOAD_REQUEST,
   directCompose,
   resetCompose,
@@ -64,6 +66,7 @@ interface ComposerState {
   publishErrors: ComposerPublishError[];
   initialText: string;
   momodoSide: boolean; // momodo: right-column composer on screen
+  momodoCwOpen: boolean; // momodo: content warning field opened by its button
 }
 
 const initialState: ComposerState = {
@@ -72,12 +75,18 @@ const initialState: ComposerState = {
   publishErrors: [],
   initialText: '',
   momodoSide: false,
+  momodoCwOpen: false,
 };
 
 const composerSlice = createSlice({
   name: 'composer',
   initialState,
   reducers: {
+    // momodo: 4.x-style content warning — the field shows only after its
+    // toolbar button is pressed (or when the draft already has a warning).
+    momodoSetCwOpen(state, action: PayloadAction<boolean>) {
+      state.momodoCwOpen = action.payload;
+    },
     showComposer(state) {
       state.displayState = 'showing';
     },
@@ -162,6 +171,15 @@ const composerSlice = createSlice({
         state.displayState = 'showing';
       },
     );
+    // momodo: a posted or cleared draft closes the content warning field again
+    builder.addMatcher(
+      (action) =>
+        isAction(action) &&
+        [COMPOSE_SUBMIT_SUCCESS, COMPOSE_RESET].includes(action.type),
+      (state) => {
+        state.momodoCwOpen = false;
+      },
+    );
   },
 });
 
@@ -169,6 +187,7 @@ export const composer = composerSlice.reducer;
 
 export const {
   momodoSetSide: momodoSetSideComposer,
+  momodoSetCwOpen: momodoSetComposerCwOpen,
   minimizeComposer,
   requestFocus: requestComposerFocus,
   clearPendingFocus: clearComposerFocusRequest,

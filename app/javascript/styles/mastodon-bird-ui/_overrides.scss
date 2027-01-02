@@ -50,6 +50,41 @@
   }
 }
 
+// momodo: one field per line, as in 4.x. Bird UI lines all fields up in one
+// wrapping row, so "라벨 내용 라벨 내용" ran together and it was hard to tell
+// where one field ended.
+:root
+  ._comp_account_header__bioButtonsWrapper
+  ._comp_account_header__fieldList {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+
+  // a long value wraps inside the column instead of running off the side;
+  // a lone link keeps Bird UI's one-line ellipsis
+  > ._comp_account_header__fieldItem {
+    align-items: flex-start;
+    max-width: 100%;
+    min-width: 0;
+
+    dt {
+      flex: none;
+      max-width: 12em;
+    }
+
+    dd {
+      min-width: 0;
+    }
+
+    dt,
+    dd {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-overflow: clip;
+    }
+  }
+}
+
 // momodo: compact column header ("홈" etc.), 45px. Bird UI gives it a 50px
 // minimum plus 12px/8px padding, which made it 72px tall.
 :root ._comp_column_header__layout {

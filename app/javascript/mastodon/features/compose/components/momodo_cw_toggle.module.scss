@@ -1,0 +1,58 @@
+// momodo: see momodo_cw_toggle.tsx.
+
+$duration: 180ms;
+
+// The warning field folds open and shut instead of popping in. The field
+// pokes out sideways (negative margin) so its focus ring lines up with the
+// text box; that overhang moves here so the fold does not clip the ring.
+.collapse {
+  display: grid;
+  margin-inline: calc(-1 * var(--space-2));
+  grid-template-rows: 0fr;
+  opacity: 0;
+
+  &[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      grid-template-rows $duration ease-out,
+      opacity $duration ease-out;
+  }
+
+  :global(.reduce-motion) & {
+    transition: none;
+  }
+}
+
+.collapseInner {
+  min-height: 0;
+  overflow: hidden;
+
+  > :global(._feat_compose__sensitiveWrapper) {
+    margin-inline: 0;
+  }
+}
+
+// no placeholder flash while it folds shut
+.collapse:not([data-open='true']) input::placeholder {
+  color: transparent;
+}
+
+.toggle {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      color $duration ease-out,
+      box-shadow $duration ease-out,
+      background-color $duration ease-out;
+  }
+}
+
+// `:root` so the pressed look beats the theme's
+// `:root ._comp_button__neutral._comp_button__tonal` ring and colour.
+:root .active.active {
+  color: var(--color-text-brand);
+  box-shadow: inset 0 0 0 1px var(--color-text-brand);
+}

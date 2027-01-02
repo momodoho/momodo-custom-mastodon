@@ -18,6 +18,7 @@ import { ComposeFooter } from './components/footer';
 import { ComposeFormHeader } from './components/header';
 import { ComposeHints } from './components/hints';
 import { LanguageButton } from './components/language';
+import { MomodoCwToggle } from './components/momodo_cw_toggle'; // momodo
 import { ComposeReply } from './components/reply';
 import { ReplyMentions } from './components/reply_mentions';
 import { selectComposePrivacy } from './components/selectors';
@@ -70,7 +71,11 @@ export const ComposeForm: React.FC<
       {!headless && <ComposeFormHeader id={titleId} noMinimize={noMinimize} />}
 
       <div className={classes.toolbar}>
-        <ComposeVisibility className={classes.flexGrowWrap} />
+        {/* momodo: content warning button next to the visibility picker */}
+        <div className={classes.flexGrowWrap}>
+          <ComposeVisibility />
+          <MomodoCwToggle />
+        </div>
 
         <LanguageButton />
 
